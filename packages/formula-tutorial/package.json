@@ -1,0 +1,30 @@
+{
+    "name": "formula-tutorial",
+    "craftId": "formula-tutorial",
+    "label": {
+        "en": "Formula Academy",
+        "zh-CN": "公式学堂"
+    },
+    "version": "0.1.0",
+    "description": "Formula Academy — learn spreadsheet formulas one small task at a time, checked live on a real sheet",
+    "main": "dist/formula-tutorial.js",
+    "module": "dist/formula-tutorial.js",
+    "scripts": {
+        "check": "craftsmith check .",
+        "build": "vite build && craftsmith build .",
+        "pack": "craftsmith pack .",
+        "test": "vitest run"
+    },
+    "author": "Jeremy He",
+    "license": "MIT",
+    "dependencies": {
+        "logisheets-web": "^1.16.1"
+    },
+    "devDependencies": {
+        "logisheets": "^1.16.1",
+        "logisheets-craftsmith": "^0.1.0",
+        "typescript": "^6.0.0",
+        "vite": "^5.0.0",
+        "vitest": "^3.2.6"
+    }
+}

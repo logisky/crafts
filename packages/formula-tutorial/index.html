@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title data-i18n="title">公式学堂</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+      background: #f5f5f7; color: #111827; font-size: 13px; line-height: 1.5;
+    }
+    h1 { margin: 0; font-size: 18px; }
+    .subtitle { color: #6b7280; font-size: 12px; margin: 2px 0 12px; }
+    .card {
+      background: #fff; border: 1px solid #e5e7eb; border-radius: 8px;
+      padding: 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(15,23,42,0.06);
+    }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .spread { justify-content: space-between; }
+    .muted { color: #6b7280; font-size: 12px; }
+    .eyebrow { color: #6b7280; font-size: 12px; font-weight: 600; }
+    .lesson-title { font-size: 15px; font-weight: 700; margin: 4px 0 6px; }
+    .body { color: #374151; }
+    .section { font-size: 12px; font-weight: 700; color: #4b5563; margin: 12px 0 6px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 6px 14px; font-size: 13px; border-radius: 999px;
+      border: 1px solid #d1d5db; background: #f9fafb; color: #111827; cursor: pointer;
+    }
+    .btn:hover { background: #e5e7eb; }
+    .btn:disabled { opacity: .45; cursor: default; background: #f9fafb; }
+    .btn-primary { border-color: #2563eb; background: #2563eb; color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-primary:disabled { background: #2563eb; }
+    .link { background: none; border: none; color: #2563eb; font-size: 12px; cursor: pointer; padding: 0; }
+    .link:hover { text-decoration: underline; }
+    .hidden { display: none !important; }
+
+    .tasks { list-style: none; margin: 0; padding: 0; }
+    .task { padding: 6px 0; border-top: 1px solid #f3f4f6; }
+    .task:first-child { border-top: none; }
+    .task .mark { width: 18px; flex: 0 0 auto; text-align: center; font-weight: 700; }
+    .task.ok .mark { color: #16a34a; }
+    .task.bad .mark { color: #dc2626; }
+    .task.pending .mark { color: #ca8a04; }
+    .task .cells { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: #6b7280; }
+    .task .summary { margin-left: auto; font-size: 12px; color: #6b7280; }
+    .task .detail { margin: 2px 0 0 26px; color: #b91c1c; font-size: 12px; }
+
+    .hint { background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 6px; padding: 8px 10px; margin-bottom: 6px; }
+    kbd {
+      display: inline-block; min-width: 20px; padding: 0 5px; margin: 0 1px;
+      font: 600 11px/18px ui-monospace, Menlo, monospace; text-align: center;
+      background: #fff; border: 1px solid #d1d5db; border-bottom-width: 2px; border-radius: 4px; color: #111827;
+    }
+    .keys { margin-top: 4px; }
+    .keys .or { color: #9ca3af; font-size: 11px; margin: 0 4px; }
+
+    .answer { background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 8px 10px; }
+    .answer code { font: 12px ui-monospace, Menlo, monospace; background: #fff; padding: 1px 4px; border-radius: 3px; border: 1px solid #fde68a; }
+    .answer .line { margin: 2px 0; }
+
+    .passed { color: #15803d; font-weight: 700; margin-top: 10px; }
+    .recap { color: #374151; margin-top: 2px; }
+
+    .toc { max-height: 320px; overflow: auto; }
+    .toc .chap { font-weight: 700; margin: 8px 0 2px; color: #374151; }
+    .toc .chap:first-child { margin-top: 0; }
+    .toc button {
+      display: flex; width: 100%; gap: 6px; text-align: left; background: none; border: none;
+      padding: 3px 6px; border-radius: 4px; cursor: pointer; font-size: 13px; color: #111827;
+    }
+    .toc button:hover { background: #f3f4f6; }
+    .toc button.current { background: #eff6ff; color: #1d4ed8; font-weight: 600; }
+    .toc .tick { width: 14px; color: #16a34a; flex: 0 0 auto; }
+  </style>
+</head>
+<body>
+  <div class="row spread">
+    <h1 data-i18n="title">公式学堂</h1>
+    <button id="toc-btn" class="link" type="button" data-i18n="contents">课程目录</button>
+  </div>
+  <div class="subtitle" data-i18n="subtitle">一课一个小任务，在真实的表格里学会公式</div>
+
+  <div id="toc" class="card toc hidden"></div>
+
+  <div class="card">
+    <div class="row spread">
+      <span id="where" class="eyebrow"></span>
+      <span id="count" class="muted"></span>
+    </div>
+    <div id="lesson-title" class="lesson-title"></div>
+    <div id="lesson-body" class="body"></div>
+
+    <div class="section" data-i18n="tasks">任务</div>
+    <ul id="tasks" class="tasks"></ul>
+
+    <div id="passed" class="hidden">
+      <div class="passed" data-i18n="passed">本课完成！</div>
+      <div id="recap" class="recap"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row spread">
+      <span id="hints-label" class="section" style="margin: 0;"></span>
+      <button id="hint-btn" class="link" type="button"></button>
+    </div>
+    <div id="hints" style="margin-top: 8px;"></div>
+    <div class="row" style="margin-top: 4px;">
+      <button id="answer-btn" class="link" type="button" data-i18n="showAnswer">显示答案</button>
+    </div>
+    <div id="answer" class="answer hidden" style="margin-top: 8px;"></div>
+  </div>
+
+  <div class="row spread">
+    <button id="reset-btn" class="btn" type="button" data-i18n="reset">重置本课</button>
+    <button id="next-btn" class="btn btn-primary" type="button" data-i18n="next" disabled>下一课 →</button>
+  </div>
+
+  <script src="./formula-tutorial.js"></script>
+  <script>
+    var FT = window.FormulaTutorial
+
+    // NOT `locale`: a top-level `var locale` IS `window.locale`, the property
+    // the host injects. Likewise not `status`: that is `window.status`, which
+    // turns whatever is assigned into a string.
+    var craftLocale = 'zh-CN'
+    var keymap = undefined   // 'web' | 'excel' once the host says
+    var wb = null
+    var progress = null
+    var lesson = null
+    var sheetIdx = -1
+    var lessonStatus = null
+    var wasPassed = false
+    var showAnswer = false
+    var busy = false
+    var checking = false
+    var recheck = false
+    // The first target, selected once a check has seen the rebuilt sheet:
+    // right after the transaction the host's view may not know the new sheet
+    // yet, and a selection on a sheet it doesn't know is dropped.
+    var pendingSelect = null
+
+    function $(id) { return document.getElementById(id) }
+    function T(key, vars) { return FT.t(craftLocale, key, vars) }
+    function L(i18n) { return i18n[craftLocale] }
+    function show(id, on) { $(id).classList.toggle('hidden', !on) }
+    function notify(level, msg) {
+      try { if (window.notifyCraft) window.notifyCraft(level, String(msg)) } catch (e) {}
+      if (level === 'error') console.error('[formula-tutorial]', msg)
+    }
+    function el(tag, cls, text) {
+      var e = document.createElement(tag)
+      if (cls) e.className = cls
+      if (text != null) e.textContent = text
+      return e
+    }
+
+    // ---- language ----------------------------------------------------
+    function urlLocale() {
+      try { return new URLSearchParams(window.location.search).get('lang') || undefined } catch (e) { return undefined }
+    }
+    function applyLocale(tag) {
+      craftLocale = FT.pickLocale(tag || window.locale || urlLocale())
+      document.documentElement.lang = craftLocale
+      var els = document.querySelectorAll('[data-i18n]')
+      for (var i = 0; i < els.length; i++) els[i].textContent = T(els[i].getAttribute('data-i18n'))
+      if (lesson) { renderLesson(); renderStatus() }
+      if (wb) FT.renameToLocale(wb, craftLocale).catch(function () {})
+    }
+
+    // ---- progress (device-scoped) -------------------------------------
+    async function loadProgress() {
+      try {
+        var raw = window.craftStorage ? await window.craftStorage.get(FT.STORAGE_KEY) : null
+        progress = FT.parseProgress(raw)
+      } catch (e) { progress = FT.emptyProgress() }
+    }
+    function saveProgress() {
+      try { if (window.craftStorage) window.craftStorage.set(FT.STORAGE_KEY, JSON.stringify(progress)) } catch (e) {}
+    }
+    function lp() { return FT.lessonProgress(progress, lesson.id) }
+
+    // ---- rendering -----------------------------------------------------
+    function renderKeys(ids) {
+      var box = el('div', 'keys')
+      ids.forEach(function (id, n) {
+        if (n > 0) box.appendChild(el('span', 'or', ' '))
+        FT.shortcutKeys(id, keymap).forEach(function (combo, k) {
+          if (k > 0) box.appendChild(el('span', 'or', T('or')))
+          combo.forEach(function (key) { box.appendChild(el('kbd', null, key)) })
+        })
+      })
+      return box
+    }
+
+    function renderToc() {
+      var box = $('toc')
+      box.innerHTML = ''
+      FT.CHAPTERS.forEach(function (chap, c) {
+        box.appendChild(el('div', 'chap', T('chapter', {n: c}) + ' · ' + L(chap.title)))
+        chap.lessons.forEach(function (l, i) {
+          var b = el('button')
+          b.type = 'button'
+          if (lesson && l.id === lesson.id) b.className = 'current'
+          b.appendChild(el('span', 'tick', FT.lessonProgress(progress, l.id).done ? '✓' : ''))
+          b.appendChild(el('span', null, c + '.' + (i + 1) + '  ' + L(l.title)))
+          b.addEventListener('click', function () { show('toc', false); openLesson(l.id, true) })
+          box.appendChild(b)
+        })
+      })
+    }
+
+    function renderLesson() {
+      var at = FT.lessonNumber(lesson.id)
+      var chap = FT.CHAPTERS[at.chapter]
+      $('where').textContent = T('chapter', {n: at.chapter}) + ' · ' + L(chap.title)
+      var done = chap.lessons.filter(function (l) { return FT.lessonProgress(progress, l.id).done }).length
+      $('count').textContent = done + ' / ' + chap.lessons.length
+      $('lesson-title').textContent = at.chapter + '.' + at.n + '  ' + L(lesson.title)
+      $('lesson-body').textContent = L(lesson.body)
+      renderHints()
+      renderAnswer()
+      renderToc()
+    }
+
+    function renderHints() {
+      var opened = Math.min(lp().hintsOpened, lesson.hints.length)
+      $('hints-label').textContent = T('hintsUsed', {k: opened, n: lesson.hints.length})
+      var box = $('hints')
+      box.innerHTML = ''
+      lesson.hints.slice(0, opened).forEach(function (h) {
+        var card = el('div', 'hint')
+        card.appendChild(el('div', null, L(h.text)))
+        if (h.keys && h.keys.length) card.appendChild(renderKeys(h.keys))
+        box.appendChild(card)
+      })
+      var more = opened < lesson.hints.length
+      show('hint-btn', more)
+      $('hint-btn').textContent = opened === 0 ? T('hint') : T('hintMore')
+    }
+
+    function renderAnswer() {
+      var box = $('answer')
+      show('answer', showAnswer)
+      $('answer-btn').classList.toggle('hidden', showAnswer)
+      box.innerHTML = ''
+      if (!showAnswer) return
+      FT.answerLines(lesson, craftLocale).forEach(function (a) {
+        var line = el('div', 'line')
+        line.appendChild(el('b', null, a.cell + '  '))
+        line.appendChild(el('code', null, a.formula))
+        if (a.fill) line.appendChild(el('span', 'muted', '  ' + a.fill))
+        box.appendChild(line)
+      })
+      box.appendChild(el('div', 'muted', T('answerNote')))
+    }
+
+    function renderStatus() {
+      var list = $('tasks')
+      list.innerHTML = ''
+      lesson.targets.forEach(function (target, i) {
+        var s = lessonStatus ? lessonStatus.targets[i] : null
+        var state = s ? s.state : 'pending'
+        var li = el('li', 'task ' + state)
+        var head = el('div', 'row')
+        head.appendChild(el('span', 'mark', state === 'ok' ? '✓' : state === 'bad' ? '✗' : '○'))
+        head.appendChild(el('span', null, L(target.label)))
+        if (!target.quiet) head.appendChild(el('span', 'cells', target.cells))
+        var line = s ? FT.targetLine(target, s, craftLocale) : {summary: T('pending')}
+        if (line.summary) head.appendChild(el('span', 'summary', line.summary))
+        li.appendChild(head)
+        if (line.detail) li.appendChild(el('div', 'detail', line.detail))
+        list.appendChild(li)
+      })
+      var passed = !!(lessonStatus && lessonStatus.passed)
+      show('passed', passed)
+      $('recap').textContent = passed && lesson.recap ? L(lesson.recap) : ''
+      var next = FT.nextLesson(lesson.id)
+      $('next-btn').disabled = !passed
+      $('next-btn').textContent = next ? T('next') : T('courseDone')
+      // After the last lesson there is no "next" to grey out: the button only
+      // appears once the course is done, and opens the contents.
+      $('next-btn').classList.toggle('hidden', !next && !passed)
+      if (window.setCellLayouts && lessonStatus && sheetIdx >= 0)
+        window.setCellLayouts(FT.cellLayouts(lesson, lessonStatus, sheetIdx, craftLocale))
+    }
+
+    // ---- checking --------------------------------------------------------
+    // Runs after every workbook change. Calls that land while one is running
+    // fold into one more pass, so the last pass always sees the last write.
+    async function check() {
+      if (!lesson || !wb) return
+      if (checking) { recheck = true; return }
+      checking = true
+      try {
+        do {
+          recheck = false
+          var found = await FT.findTutorialSheet(wb)
+          if (!found) { lessonStatus = null; sheetIdx = -1; break }
+          sheetIdx = found.idx
+          lessonStatus = FT.judgeLesson(lesson, await FT.readTargets(wb, sheetIdx, lesson))
+        } while (recheck)
+        if (pendingSelect && sheetIdx >= 0 && window.setSelection) {
+          window.setSelection(sheetIdx, pendingSelect.row, pendingSelect.col)
+          pendingSelect = null
+        }
+        renderStatus()
+        if (lessonStatus && lessonStatus.passed && !wasPassed) {
+          progress = FT.updateLesson(progress, lesson.id, {done: true})
+          saveProgress()
+          renderLesson()
+          notify('success', T('passed') + ' ' + L(lesson.title))
+        }
+        wasPassed = !!(lessonStatus && lessonStatus.passed)
+      } catch (e) {
+        console.warn('[formula-tutorial] check failed', e)
+      } finally {
+        checking = false
+      }
+    }
+
+    // ---- lessons ---------------------------------------------------------
+    /**
+     * Show a lesson. `rebuild` lays it out afresh on the tutorial sheet;
+     * without it the sheet is taken as it is (reopening the panel on a
+     * lesson in progress must not throw the learner's work away).
+     */
+    async function openLesson(id, rebuild) {
+      if (busy) return
+      var next = FT.findLesson(id) || FT.LESSONS[0]
+      busy = true
+      try {
+        lesson = next
+        showAnswer = false
+        wasPassed = false
+        lessonStatus = null
+        progress = Object.assign({}, progress, {current: lesson.id})
+        saveProgress()
+        renderLesson()
+        renderStatus()
+        if (rebuild) {
+          sheetIdx = await FT.startLesson(wb, lesson, craftLocale)
+          if (window.setCraftState) window.setCraftState(JSON.stringify({lesson: lesson.id}))
+          pendingSelect = FT.parseCell(lesson.start || lesson.targets[0].cells.split(':')[0])
+        }
+      } catch (e) {
+        notify('error', T('initFailed') + (e && e.message || e))
+      } finally {
+        busy = false
+      }
+      await check()
+    }
+
+    /** The lesson this workbook's tutorial sheet was laid out for, if any. */
+    function sheetLesson() {
+      try {
+        var raw = window.getCraftState ? window.getCraftState() : undefined
+        var s = raw ? JSON.parse(raw) : null
+        return s && typeof s.lesson === 'string' ? s.lesson : undefined
+      } catch (e) { return undefined }
+    }
+
+    // ---- boot ------------------------------------------------------------
+    function whenHostReady(cb) {
+      var tries = 0
+      ;(function loop() {
+        if (window.workbook) { cb(); return }
+        if (tries++ > 600) { console.warn('[formula-tutorial] host APIs not injected'); return }
+        setTimeout(loop, 50)
+      })()
+    }
+
+    function init() {
+      FT = window.FormulaTutorial
+      applyLocale()
+      $('toc-btn').addEventListener('click', function () {
+        renderToc()
+        show('toc', $('toc').classList.contains('hidden'))
+      })
+      $('hint-btn').addEventListener('click', function () {
+        progress = FT.updateLesson(progress, lesson.id, {hintsOpened: lp().hintsOpened + 1})
+        saveProgress()
+        renderHints()
+      })
+      $('answer-btn').addEventListener('click', function () {
+        showAnswer = true
+        progress = FT.updateLesson(progress, lesson.id, {revealed: true})
+        saveProgress()
+        renderAnswer()
+      })
+      $('reset-btn').addEventListener('click', function () { if (lesson) openLesson(lesson.id, true) })
+      $('next-btn').addEventListener('click', function () {
+        var next = lesson && FT.nextLesson(lesson.id)
+        if (next) openLesson(next.id, true)
+        else { show('toc', true); renderToc() }
+      })
+
+      whenHostReady(async function () {
+        wb = window.workbook
+        applyLocale(window.locale)
+        if (typeof window.onLocaleChange === 'function') window.onLocaleChange(applyLocale)
+        try {
+          if (window.uiSettings && typeof window.uiSettings.getKeymap === 'function')
+            keymap = window.uiSettings.getKeymap()
+        } catch (e) {}
+        if (typeof window.onWorkbookChange === 'function') {
+          window.onWorkbookChange(function () { check() })
+        } else {
+          // An older host: watch the write counter instead.
+          var last = null
+          setInterval(async function () {
+            try {
+              var v = await wb.getVersion()
+              if (v !== last) { last = v; check() }
+            } catch (e) {}
+          }, 500)
+        }
+        await loadProgress()
+        // Pick up where this workbook left off when its sheet is still there;
+        // otherwise lay out where the learner left off.
+        var onSheet = sheetLesson()
+        var found = await FT.findTutorialSheet(wb)
+        if (found && onSheet && FT.findLesson(onSheet)) await openLesson(onSheet, false)
+        else await openLesson(progress.current || FT.LESSONS[0].id, true)
+      })
+    }
+
+    // Language first, before anything paints (reads ?lang=).
+    applyLocale()
+    window.addEventListener('DOMContentLoaded', init)
+  </script>
+</body>
+</html>
