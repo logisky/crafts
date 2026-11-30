@@ -81,10 +81,15 @@ export const ch10: Chapter = {
                 'zh-CN': '多个条件一起数',
                 en: 'Several conditions at once',
             },
-            body: {
+            ask: {
                 'zh-CN':
-                    'COUNTIFS(区域1, 条件1, 区域2, 条件2, …) 要求所有条件同时成立。条件放在 L 列的格子里：「不等于」写 "<>"&L1，日期区间用 ">="&L3 和 "<="&L4 两个条件夹住。算出 I2:I4。',
-                en: 'COUNTIFS(range1, criterion1, range2, criterion2, …) needs every condition to hold. The parameters live in column L: "not equal" is "<>"&L1, and a date window is two conditions, ">="&L3 and "<="&L4. Fill I2:I4.',
+                    '我在 L 列放了几个参数：一个品类、一个月份、一段日期。帮我数三样，填在 I2:I4：这个品类在这个月有几单；不是这个品类、而且一次买了 3 件或以上的有几单；从开始日到结束日（两头都算）一共几单。以后我改改参数，就能问下一个问题。',
+                en: "I've put some settings in column L: a category, a month and a date window. Count three things in I2:I4: orders in that category in that month; orders not in that category with a quantity of 3 or more; and orders from the start date to the end date, both days included. Then I can change a setting and ask the next question.",
+            },
+            point: {
+                'zh-CN':
+                    '`COUNTIFS(区域1, 条件1, 区域2, 条件2, …)` 要求所有条件同时成立，每一对「区域, 条件」就是一个条件。条件引用格子时要用 `&` 拼起来：「不等于」写 `"<>"&格子`（写成 `"<>格子"` 就成了排除这几个字母）；日期区间用 `">="&起点` 和 `"<="&终点` 两个条件夹住，用 `<` 会漏掉最后一天。',
+                en: '`COUNTIFS(range1, criterion1, range2, criterion2, …)` needs every condition to hold; each "range, criterion" pair is one condition. To use a cell in a criterion, join it with `&`: "not equal" is `"<>"&cell` (`"<>cell"` would exclude those literal letters). A date window is two conditions, `">="&start` and `"<="&end`; `<` drops the last day.',
             },
             setup: [
                 ...orderTable(),
@@ -199,21 +204,6 @@ export const ch10: Chapter = {
                     ],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '每一对「区域, 条件」都是一个条件，想加几对加几对。',
-                        en: 'Each "range, criterion" pair is one condition; add as many pairs as you need.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': `=COUNTIFS(D2:D${LAST},L1,B2:B${LAST},L2)、=COUNTIFS(D2:D${LAST},"<>"&L1,E2:E${LAST},">=3")、=COUNTIFS(A2:A${LAST},">="&L3,A2:A${LAST},"<="&L4)`,
-                        en: `=COUNTIFS(D2:D${LAST},L1,B2:B${LAST},L2), =COUNTIFS(D2:D${LAST},"<>"&L1,E2:E${LAST},">=3"), =COUNTIFS(A2:A${LAST},">="&L3,A2:A${LAST},"<="&L4)`,
-                    },
-                },
-            ],
             solution: {
                 I2: `=COUNTIFS(D2:D${LAST},L1,B2:B${LAST},L2)`,
                 I3: `=COUNTIFS(D2:D${LAST},"<>"&L1,E2:E${LAST},">=3")`,
@@ -227,11 +217,17 @@ export const ch10: Chapter = {
         {
             id: 'running-total',
             title: {'zh-CN': '累计到今天', en: 'Running total'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '累计销售额是「从第一单加到这一单」。区域的起点固定、终点跟着行走：SUM($B$2:B2) 往下填充，就变成 SUM($B$2:B3)、SUM($B$2:B4)……填满 C2:C11。',
-                en: 'A running total adds everything from the first order to this one. The start of the range stays put and the end moves: SUM($B$2:B2), filled down, becomes SUM($B$2:B3), SUM($B$2:B4)… Fill C2:C11.',
+                    '我想看看这个月的生意是怎么一单一单攒起来的。帮我在 C 列算累计销售额：每一行都是从第一单加到这一单的总数。',
+                en: "I want to see how the month's takings build up, order by order. Work out the running total in column C: each row is everything from the first order up to that one.",
             },
+            point: {
+                'zh-CN':
+                    '区域的起点锁住、终点放开：`SUM($X$2:X2)` 往下填充，会变成 `SUM($X$2:X3)`、`SUM($X$2:X4)`……越拉越长。冒号前面那一半加 `$`，后面那一半不加；两头都不锁，每行就只加了自己。',
+                en: 'Pin the start of the range and leave the end free: `SUM($X$2:X2)` filled down becomes `SUM($X$2:X3)`, `SUM($X$2:X4)` and so on, growing as it goes. The `$` goes on the half before the colon, not after; leave both free and each row adds only itself.',
+            },
+            keys: ['cycleRef'],
             setup: [
                 ...headerRow(1, [
                     {'zh-CN': '日期', en: 'Date'},
@@ -267,16 +263,6 @@ export const ch10: Chapter = {
                     ],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN': '冒号前面那一半加 $，后面那一半不加。',
-                        en: 'Put the $ on the half before the colon, not the half after it.',
-                    },
-                    keys: ['cycleRef'],
-                },
-                {text: {'zh-CN': '=SUM($B$2:B2)', en: '=SUM($B$2:B2)'}},
-            ],
             solution: fill('C2:C11', (r) => `=SUM($B$2:B${r})`),
             recap: {
                 'zh-CN': '「一端锁住、一端放开」的区域会随着填充越拉越长。',
@@ -286,10 +272,15 @@ export const ch10: Chapter = {
         {
             id: 'rank-in-group',
             title: {'zh-CN': '组内排名', en: 'Rank within a group'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '每一单在自己品类里排第几？RANK 只会在全体里排。换个想法：名次 = 同品类里比我大的单数 + 1。用 COUNTIFS 数出来，填满 G2:G21。',
-                en: 'Where does each order rank within its own category? RANK only ranks against everyone. Think of it another way: rank = orders in the same category bigger than this one, plus 1. Count them with COUNTIFS and fill G2:G21.',
+                    '我想知道每一单在它自己的品类里排第几：一笔甜点大单，不该跟咖啡比。帮我把品类内名次填在 G 列。',
+                en: "I want to know where each order ranks within its own category: a big dessert order shouldn't be measured against coffee. Fill in the rank within category in column G.",
+            },
+            point: {
+                'zh-CN':
+                    '`RANK` 只会在全体里排。换个想法：名次 = 同品类里比我大的单数 + 1。用 `COUNTIFS` 数两个条件：品类等于这一行的品类，金额 `">"&这一行的金额`，最后 `+1`。区域要锁住。',
+                en: '`RANK` only ranks against everyone. Think of it another way: rank = orders in the same category bigger than this one, plus 1. Count them with `COUNTIFS` on two conditions, category equals this row\'s and amount `">"&this row\'s amount`, then `+1`. Pin the ranges.',
             },
             setup: [
                 ...orderTable(),
@@ -335,21 +326,6 @@ export const ch10: Chapter = {
                     ],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '两个条件：品类等于 D2，金额大于 F2（写成 ">"&F2）。最后别忘了 +1。',
-                        en: 'Two conditions: category equals D2, amount greater than F2 (written ">"&F2). Then add 1.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': `=COUNTIFS($D$2:$D$${LAST},D2,$F$2:$F$${LAST},">"&F2)+1`,
-                        en: `=COUNTIFS($D$2:$D$${LAST},D2,$F$2:$F$${LAST},">"&F2)+1`,
-                    },
-                },
-            ],
             solution: fill(
                 `G2:G${LAST}`,
                 (r) =>
@@ -364,10 +340,15 @@ export const ch10: Chapter = {
         {
             id: 'sumproduct-conditions',
             title: {'zh-CN': '同一行两列比较', en: 'Comparing two columns'},
-            body: {
+            ask: {
                 'zh-CN':
-                    'SUMIFS 的条件只能和一个固定值比，比不了「这一行的实际 > 这一行的计划」。SUMPRODUCT 可以：(D2:D9>C2:C9) 逐行得到真/假，乘上去就只留下成立的行。算出超额完成的商品带来的销售额（G2），和没完成计划的商品数（G3）。',
-                en: 'SUMIFS compares against a fixed value; it cannot ask "is this row\'s actual above this row\'s plan?". SUMPRODUCT can: (D2:D9>C2:C9) gives true or false per row, and multiplying by it keeps only the rows where it holds. Work out the sales from products that beat their plan (G2), and how many fell short (G3).',
+                    '每样商品这个月都有个销量计划。帮我算两个数：超额完成计划的那些商品一共卖了多少钱（G2），没完成计划的有几样（G3）。我好决定下个月重点推什么。',
+                en: "Every item had a sales plan this month. Work out two figures: the sales from items that beat their plan (G2), and how many items fell short (G3). It'll help me decide what to push next month.",
+            },
+            point: {
+                'zh-CN':
+                    '`SUMIFS` 只能拿一列和一个固定值比，比不了「这一行的实际 > 这一行的计划」。`SUMPRODUCT` 可以：`(实际>计划)` 逐行得到真/假，乘法里就是 1/0，乘上去只留下成立的行：`SUMPRODUCT((条件)*数值1*数值2)`。只数个数时，用 `--` 把真/假变成数字：`SUMPRODUCT(--(条件))`。',
+                en: "`SUMIFS` compares a column with a fixed value; it can't ask \"is this row's actual above this row's plan?\". `SUMPRODUCT` can: `(actual>plan)` gives true or false per row, which act as 1 and 0 when multiplied, so `SUMPRODUCT((condition)*values1*values2)` keeps only the rows where it holds. To just count, turn them into numbers with `--`: `SUMPRODUCT(--(condition))`.",
             },
             setup: [
                 ...headerRow(1, [
@@ -432,21 +413,6 @@ export const ch10: Chapter = {
                     uses: ['SUMPRODUCT'],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '真/假参与乘法时就是 1/0。只数个数时，用 -- 把它变成数字：SUMPRODUCT(--(D2:D9<C2:C9))。',
-                        en: 'In a multiplication, true and false act as 1 and 0. To just count, turn them into numbers with --: SUMPRODUCT(--(D2:D9<C2:C9)).',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': '=SUMPRODUCT((D2:D9>C2:C9)*B2:B9*D2:D9)',
-                        en: '=SUMPRODUCT((D2:D9>C2:C9)*B2:B9*D2:D9)',
-                    },
-                },
-            ],
             solution: {
                 G2: '=SUMPRODUCT((D2:D9>C2:C9)*B2:B9*D2:D9)',
                 G3: '=SUMPRODUCT(--(D2:D9<C2:C9))',
@@ -460,10 +426,15 @@ export const ch10: Chapter = {
         {
             id: 'robust-stats',
             title: {'zh-CN': '别被极端值骗了', en: 'Outliers'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '第 10 天有集市，卖了 412 杯，把平均数拉高了。MEDIAN 取中间那个数，不受极端值影响；QUARTILE(数据, 3) − QUARTILE(数据, 1) 是中间一半数据的跨度（四分位距）；STDEV 衡量波动。算出 E2:E4。',
-                en: 'Day 10 had a street fair and sold 412 cups, which drags the average up. MEDIAN takes the middle value and ignores extremes; QUARTILE(data, 3) − QUARTILE(data, 1) is the spread of the middle half (the interquartile range); STDEV measures variation. Fill E2:E4.',
+                    '我要定每天备多少杯的料。B 列是半个月的杯数，可第 10 天赶上集市卖了 412 杯，平均数被它拉高了。帮我在 E2:E4 算出中位数、四分位距和标准差，看看平常的一天到底什么样。',
+                en: "I'm setting how many cups' worth to prep each day. Column B has half a month of cup counts, but day 10 had a street fair and sold 412, which drags the average up. Work out the median, interquartile range and standard deviation in E2:E4 so I can see what a normal day looks like.",
+            },
+            point: {
+                'zh-CN':
+                    '`MEDIAN` 取排在中间的那个数，不受极端值影响（`AVERAGE` 会被拉偏）；`QUARTILE(数据, 3) - QUARTILE(数据, 1)` 是中间一半数据的跨度，叫四分位距；`STDEV` 衡量波动有多大。有极端值时，中位数和四分位距更可信。',
+                en: '`MEDIAN` takes the middle value and ignores extremes (`AVERAGE` gets dragged); `QUARTILE(data, 3) - QUARTILE(data, 1)` is the spread of the middle half, the interquartile range; `STDEV` measures how much the numbers vary. With an outlier about, the median and IQR are the ones to trust.',
             },
             setup: [
                 ...headerRow(1, [
@@ -510,22 +481,6 @@ export const ch10: Chapter = {
                     uses: ['STDEV'],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '数据都是 B2:B16。四分位距是两个 QUARTILE 相减。',
-                        en: 'The data is B2:B16 throughout. The IQR is one QUARTILE minus another.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN':
-                            '=MEDIAN(B2:B16)、=QUARTILE(B2:B16,3)-QUARTILE(B2:B16,1)、=STDEV(B2:B16)',
-                        en: '=MEDIAN(B2:B16), =QUARTILE(B2:B16,3)-QUARTILE(B2:B16,1), =STDEV(B2:B16)',
-                    },
-                },
-            ],
             solution: {
                 E2: '=MEDIAN(B2:B16)',
                 E3: '=QUARTILE(B2:B16,3)-QUARTILE(B2:B16,1)',
@@ -540,10 +495,15 @@ export const ch10: Chapter = {
         {
             id: 'best-month',
             title: {'zh-CN': '最旺的月份', en: 'The best month'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '每个品类哪个月卖得最好？先用 MAX 找出这一行的最大值，再用 MATCH 找它在第几列，最后用 INDEX 从表头取出月份名。在 E 列写出来。',
-                en: "Which month sold best for each category? MAX finds the row's largest value, MATCH finds which column it is in, and INDEX takes that month's name from the header. Write it in column E.",
+                    '这是每个品类一到三月的销售额。帮我在 E 列写出每个品类哪个月卖得最好，写月份名，不要写金额，我排明年的促销要用。',
+                en: "Here are each category's sales for January to March. In column E, write which month sold best for each category: the month's name, not the amount. I'll use it to plan next year's promotions.",
+            },
+            point: {
+                'zh-CN':
+                    '「最大的那个是谁」要三步，从里往外写：`MAX` 找出这一行的最大值，`MATCH(最大值, 这一行, 0)` 找它在第几列，`INDEX(表头, 那个位置)` 取出月份名。表头那一行记得锁住。',
+                en: "\"Who has the largest?\" takes three steps, built inside out: `MAX` finds the row's largest value, `MATCH(that max, the row, 0)` finds which column it's in, and `INDEX(header, that position)` takes the month's name. Pin the header row.",
             },
             setup: [
                 {
@@ -578,21 +538,6 @@ export const ch10: Chapter = {
                         text: MONTH_NAMES[r.indexOf(Math.max(...r))],
                     })),
                     uses: ['INDEX', 'MATCH', 'MAX'],
-                },
-            ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '从里往外写：MAX(B2:D2) → MATCH(那个最大值, B2:D2, 0) → INDEX($B$1:$D$1, 那个位置)。',
-                        en: 'Build it inside out: MAX(B2:D2) → MATCH(that max, B2:D2, 0) → INDEX($B$1:$D$1, that position).',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': '=INDEX($B$1:$D$1,MATCH(MAX(B2:D2),B2:D2,0))',
-                        en: '=INDEX($B$1:$D$1,MATCH(MAX(B2:D2),B2:D2,0))',
-                    },
                 },
             ],
             solution: fill(

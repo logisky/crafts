@@ -14,11 +14,17 @@ export const ch0: Chapter = {
         {
             id: 'enter-values',
             title: {'zh-CN': '填几个数', en: 'Type a few numbers'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '今天卖出：美式 12 杯、拿铁 20 杯、可颂 7 个。把这三个数填进 C2:C4。表格里的每个格子都是这样填的：选中、输入、确认。',
-                en: 'Today the shop sold 12 Americanos, 20 lattes and 7 croissants. Put those three numbers in C2:C4. Every cell is filled the same way: select it, type, confirm.',
+                    '早班刚结束：美式卖了 12 杯，拿铁 20 杯，可颂 7 个。帮我记到「今日销量」那一列，晚上对账要用。',
+                en: "Morning shift's done: 12 Americanos, 20 lattes and 7 croissants. Could you note them in the Sold today column? I need them for tonight's count.",
             },
+            point: {
+                'zh-CN':
+                    '每个格子都这样填：选中 → 输入 → 确认。Enter 确认后往下走一格，Tab 往右，Shift+Enter 往上——一列数可以一口气敲完。',
+                en: 'Every cell is filled the same way: select, type, confirm. Enter confirms and moves down, Tab moves right, Shift+Enter moves up, so a column goes in without touching the mouse.',
+            },
+            keys: ['enter', 'tab', 'shiftEnter'],
             setup: [
                 ...headerRow(1, [
                     T.item,
@@ -39,23 +45,6 @@ export const ch0: Chapter = {
                     expect: [{number: 12}, {number: 20}, {number: 7}],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '输完按 Enter 确认，选区会往下移一格，接着输下一个。',
-                        en: 'Press Enter to confirm; the selection moves down one cell, ready for the next.',
-                    },
-                    keys: ['enter'],
-                },
-                {
-                    text: {
-                        'zh-CN': 'Tab 确认后往右移；Shift+Enter 确认后往上移。',
-                        en: 'Tab confirms and moves right; Shift+Enter confirms and moves up.',
-                    },
-                    keys: ['tab', 'shiftEnter'],
-                },
-            ],
             solution: {C2: '12', C3: '20', C4: '7'},
             recap: {
                 'zh-CN': '选中、输入、Enter——表格里的一切都从这里开始。',
@@ -65,10 +54,17 @@ export const ch0: Chapter = {
         {
             id: 'jump-to-end',
             title: {'zh-CN': '跳到最后一行', en: 'Jump to the last row'},
-            body: {
-                'zh-CN': `这里有 ${ORDERS} 张订单。在最后一张订单下面那一行的 A 列写上「合计」。一路滚下去太慢了——有更快的办法。`,
-                en: `There are ${ORDERS} orders here. In column A of the row just below the last order, type "Total". Scrolling all the way down is slow; there is a faster way.`,
+            ask: {
+                'zh-CN':
+                    '这个月的 200 张订单都录进来了。在最后一张订单的下一行，A 列写上「合计」，待会儿我要在那儿算总数。',
+                en: 'All 200 orders for the month are in. In column A of the row right after the last order, write "Total"; that\'s where the month\'s sum will go.',
             },
+            point: {
+                'zh-CN':
+                    '别一路往下滚。下面这个键直接跳到这一列数据的最后一格，再按一次 ↓ 就是下面的空行。同时按住 Shift，就是一路选过去。',
+                en: "Don't scroll. This key jumps straight to the last filled cell of the column; one more ↓ is the empty row below. Hold Shift as well and it selects all the way there.",
+            },
+            keys: ['jumpDown', 'selectToEndDown'],
             setup: [
                 ...headerRow(1, [{'zh-CN': '订单号', en: 'Order'}, T.amount]),
                 ...rows(
@@ -89,22 +85,6 @@ export const ch0: Chapter = {
                     quiet: true,
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '选中 A 列任意一格，按下面的键直接跳到这一列数据的最后一格，再按一次 ↓ 就到了下面的空行。',
-                        en: 'Select any cell in column A and press this to jump to the last filled cell; one more ↓ is the empty row below.',
-                    },
-                    keys: ['jumpDown'],
-                },
-                {
-                    text: {
-                        'zh-CN': `是 A${ORDERS + 2}。`,
-                        en: `It is A${ORDERS + 2}.`,
-                    },
-                },
-            ],
             solution: {[`A${ORDERS + 2}`]: '合计'},
             recap: {
                 'zh-CN':
@@ -115,11 +95,17 @@ export const ch0: Chapter = {
         {
             id: 'fix-typo',
             title: {'zh-CN': '改一个错的数', en: 'Fix a wrong number'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '菜单上拿铁是 26 元，表里错写成了 62。把它改对。直接输入会替换整个格子；只想改一部分时，进入编辑再改。',
-                en: 'The menu says a latte is 26, but the sheet says 62. Fix it. Typing replaces the whole cell; to change only part of it, edit the cell instead.',
+                    '糟糕，价目表上拿铁写成了 62 块，其实是 26。客人看到要吓跑的，赶紧帮我改过来。',
+                en: "Oops: the price list says a latte is 62, but it's 26. That'll scare customers off; please fix it.",
             },
+            point: {
+                'zh-CN':
+                    '直接输入会替换整个格子；只想改其中一部分，按 F2 进入编辑。改乱了，撤销一步就回来。',
+                en: 'Typing replaces the whole cell; to change only part of it, press F2 to edit. Made a mess? Undo takes you back a step.',
+            },
+            keys: ['editCell', 'undo'],
             setup: [
                 ...headerRow(1, [T.item, T.price]),
                 ...rows(2, [
@@ -136,30 +122,6 @@ export const ch0: Chapter = {
                     cells: 'B3',
                     label: {'zh-CN': '拿铁的单价', en: 'Latte price'},
                     expect: {number: 26},
-                },
-            ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '选中 B3，直接输入 26 再按 Enter，整个格子就被替换了。',
-                        en: 'Select B3, type 26 and press Enter: the whole cell is replaced.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN':
-                            '想在原来的内容上改，按 F2 进入编辑，光标在末尾。',
-                        en: 'To change the existing content instead, press F2; the cursor lands at the end.',
-                    },
-                    keys: ['editCell'],
-                },
-                {
-                    text: {
-                        'zh-CN': '改错了就撤销一步。',
-                        en: 'Made a mess? Undo a step.',
-                    },
-                    keys: ['undo'],
                 },
             ],
             solution: {B3: '26'},

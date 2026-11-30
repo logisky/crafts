@@ -14,7 +14,7 @@
 //     otherwise                   → bad: wrong
 // A trap comes before the function rules because it says more: COUNT over a
 // text column is better told "COUNT only counts numbers" than "use COUNTA".
-// The expected value is never revealed here; that is the hints' job.
+// The expected value is never revealed here; that is what "Show answer" is for.
 
 import type {Value} from 'logisheets-web'
 import {cellsOf, type Coord} from './a1'

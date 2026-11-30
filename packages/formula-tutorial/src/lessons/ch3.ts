@@ -30,11 +30,17 @@ export const ch3: Chapter = {
         {
             id: 'abs-tax',
             title: {'zh-CN': '同一个税率', en: 'One tax rate for all'},
-            body: {
+            ask: {
                 'zh-CN':
-                    'B1 是税率。在 C4 写公式算出含税金额，再填充到 C11。往下复制时，金额的引用应该跟着走，税率的引用不该动——在行号和列标前加 $，引用就固定住了。',
-                en: 'B1 holds the tax rate. In C4, work out the amount with tax, then fill down to C11. When copied down, the amount reference should move but the tax-rate reference should not; a $ in front of the column and row pins a reference in place.',
+                    '税率写在 B1。帮我把每样东西的含税金额算在 C4 到 C11。哪天税率调了，我只改 B1 这一格，整列都该跟着变。',
+                en: "The tax rate is in B1. Work out each item's amount with tax in C4 to C11. If the rate ever changes, I want to edit B1 alone and have the whole column follow.",
             },
+            point: {
+                'zh-CN':
+                    '往下填充时，引用会跟着移动；在列标和行号前加 `$` 就把它锁住，比如 `$A$1` 复制到哪里都指向 A1。编辑公式时把光标放在引用上按下面第一个键，就会自动加上 `$`。',
+                en: "Filling down moves every reference with it; a `$` before the column and the row pins it, so `$A$1` points at A1 wherever it's copied. While editing, put the cursor on a reference and press the first key below to add the `$` signs.",
+            },
+            keys: ['cycleRef', 'fillDown'],
             setup: [
                 {
                     cell: 'A1',
@@ -77,23 +83,6 @@ export const ch3: Chapter = {
                     ],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '编辑公式时，把光标放在 B1 上按 F4，B1 会变成 $B$1。',
-                        en: 'While editing the formula, put the cursor on B1 and press F4: B1 becomes $B$1.',
-                    },
-                    keys: ['cycleRef'],
-                },
-                {
-                    text: {
-                        'zh-CN': '=B4*(1+$B$1)，再向下填充。',
-                        en: '=B4*(1+$B$1), then fill down.',
-                    },
-                    keys: ['fillDown'],
-                },
-            ],
             solution: fill(`C4:C${3 + N}`, (r) => `=B${r}*(1+$B$1)`),
             recap: {
                 'zh-CN': '$ 锁住它后面的那一部分：$B$1 行列都不动。',
@@ -103,11 +92,17 @@ export const ch3: Chapter = {
         {
             id: 'times-table',
             title: {'zh-CN': '九九乘法表', en: 'Times table'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '用一个公式填满 B2:J10 的乘法表：每格是 A 列的数乘第 1 行的数。往右复制时只该锁住列，往下复制时只该锁住行——这就是混合引用，$A2 和 B$1。',
-                en: 'Fill the times table in B2:J10 with one formula: each cell is the number in column A times the number in row 1. Copied right, only the column should stay; copied down, only the row. Those are mixed references: $A2 and B$1.',
+                    '周末常有爸妈带小朋友来，我想打一张九九乘法表送给他们，B2 到 J10 每格是左边的数乘上面的数。整张表只用一个公式写出来。',
+                en: "I'd like to print a times table for the kids who come in with their parents: each cell in B2 to J10 is the number on its left times the number above it. Build the whole table from a single formula.",
             },
+            point: {
+                'zh-CN':
+                    '`$` 可以只锁一半：`$A1` 锁列不锁行，`A$1` 锁行不锁列，这叫混合引用。往右复制时该不动的是列，往下复制时该不动的是行。按第一个键可在四种写法间轮换；先选中整片区域再输入公式，用第二个键一次填满。',
+                en: 'A `$` can pin just one half: `$A1` pins the column, `A$1` pins the row. These are mixed references. Copying right, the column must stay; copying down, the row must. The first key cycles through the four forms; select the whole block first, type the formula, and confirm with the second key to fill it at once.',
+            },
+            keys: ['cycleRef', 'fillSelection'],
             setup: [
                 ...Array.from({length: TIMES}, (_, i) => ({
                     cell: `${String.fromCharCode(66 + i)}1`,
@@ -136,25 +131,6 @@ export const ch3: Chapter = {
                     formula: true,
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            'F4 可以连按：A2 → $A$2 → A$2 → $A2 → A2。停在你要的那一种。',
-                        en: 'F4 cycles: A2 → $A$2 → A$2 → $A2 → A2. Stop at the one you need.',
-                    },
-                    keys: ['cycleRef'],
-                },
-                {
-                    text: {
-                        'zh-CN':
-                            '先选中 B2:J10，输入公式，用下面的键确认，81 格一次填满。',
-                        en: 'Select B2:J10 first, type the formula, and confirm with this to fill all 81 cells at once.',
-                    },
-                    keys: ['fillSelection'],
-                },
-                {text: {'zh-CN': '=$A2*B$1', en: '=$A2*B$1'}},
-            ],
             solution: fill('B2:J10', (r, c) => `=$A${r}*${c}$1`),
             recap: {
                 'zh-CN': '$ 加在哪一边，哪一边就不动。',
@@ -164,11 +140,17 @@ export const ch3: Chapter = {
         {
             id: 'share-of-total',
             title: {'zh-CN': '占合计的比例', en: 'Share of the total'},
-            body: {
+            ask: {
                 'zh-CN':
-                    'B10 是合计。在 C 列算出每个商品的金额占合计的比例，C2 到 C9。分母每一行都是同一个格子。',
-                en: "B10 holds the total. In column C, work out each item's share of it, C2 to C9. Every row divides by the same cell.",
+                    '合计在 B10。帮我算出每样东西占合计的多少，放在 C2 到 C9。我想看看钱主要是哪几样挣的。',
+                en: "The total is in B10. Work out each item's share of it in C2 to C9. I want to see which items bring in most of the money.",
             },
+            point: {
+                'zh-CN':
+                    '每一行都除以同一个格子，那个格子就要用 `$` 锁住；不锁的话，填充后分母会滑到下面的空格，变成 `#DIV/0!`。结果是小数，0.126 就是 12.6%，想显示成百分比就套百分比格式，检查只看值。',
+                en: 'When every row divides by the same cell, pin that cell with `$`. Otherwise filling down slides the divisor onto the blanks below and you get `#DIV/0!`. The result is a fraction, 0.126 being 12.6%; apply the percent format to show it that way. Only the value is checked.',
+            },
+            keys: ['cycleRef', 'fillDown', 'percent'],
             setup: [
                 ...headerRow(1, [
                     T.item,
@@ -203,23 +185,6 @@ export const ch3: Chapter = {
                             ),
                         },
                     ],
-                },
-            ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN': '=B2/$B$10，再向下填充。',
-                        en: '=B2/$B$10, then fill down.',
-                    },
-                    keys: ['cycleRef', 'fillDown'],
-                },
-                {
-                    text: {
-                        'zh-CN':
-                            '结果是小数，0.126 就是 12.6%。想显示成百分比，用百分比格式——检查只看值，格式随你。',
-                        en: 'The result is a fraction: 0.126 is 12.6%. To show it as a percentage, apply the percent format; only the value is checked.',
-                    },
-                    keys: ['percent'],
                 },
             ],
             solution: fill(`C2:C${N + 1}`, (r) => `=B${r}/$B$${N + 2}`),

@@ -81,10 +81,15 @@ export const ch13: Chapter = {
         {
             id: 'validate-input',
             title: {'zh-CN': '检查输入', en: 'Checking inputs'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '表单交上来的「数量」五花八门。ISBLANK 判断是不是空的，ISNUMBER 判断是不是真正的数字（文本形式的 "12" 不算）。按顺序检查：空的写「缺失」，不是数字写「不是数字」，小于等于 0 写「不是正数」，其余「正常」。',
-                en: 'The quantities that came in on the form are all over the place. ISBLANK tells you whether a cell is empty; ISNUMBER whether it holds a real number (a "12" stored as text does not count). Check in order: empty is "Missing", not a number is "Not a number", 0 or less is "Not positive", anything else "OK".',
+                    '网上订单表里填的「数量」乱七八糟：有空着的、有写成文字的、还有负数。帮我在 B 列给每一行标一下：空的写「缺失」，不是数字写「不是数字」，0 或更小写「不是正数」，其余写「正常」。',
+                en: 'The quantities on the online order form are a mess: some blank, some typed as text, one negative. Label each row in column B: blank is "Missing", not a number is "Not a number", 0 or less is "Not positive", and anything else is "OK".',
+            },
+            point: {
+                'zh-CN':
+                    '`ISBLANK(x)` 判断是不是空，`ISNUMBER(x)` 判断是不是真正的数字（文本形式的 "12" 不算）。空格子也「不是数字」，所以要先查空、再查类型、最后看大小：`IF(ISBLANK(x), …, IF(NOT(ISNUMBER(x)), …, …))`，也可以用 IFS。',
+                en: '`ISBLANK(x)` tests for empty, `ISNUMBER(x)` for a real number (a "12" stored as text fails). An empty cell is also not a number, so check empty first, then the type, then the range: `IF(ISBLANK(x), …, IF(NOT(ISNUMBER(x)), …, …))`. IFS works too.',
             },
             setup: [
                 ...headerRow(1, [
@@ -121,22 +126,6 @@ export const ch13: Chapter = {
                     ],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '一层套一层：IF(ISBLANK(A2), "缺失", IF(NOT(ISNUMBER(A2)), …, …))。也可以用 IFS。',
-                        en: 'Nest them: IF(ISBLANK(A2), "Missing", IF(NOT(ISNUMBER(A2)), …, …)). IFS works too.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN':
-                            '=IF(ISBLANK(A2),"缺失",IF(NOT(ISNUMBER(A2)),"不是数字",IF(A2<=0,"不是正数","正常")))',
-                        en: '=IF(ISBLANK(A2),"Missing",IF(NOT(ISNUMBER(A2)),"Not a number",IF(A2<=0,"Not positive","OK")))',
-                    },
-                },
-            ],
             solution: fill(
                 'B2:B7',
                 (r) =>
@@ -151,10 +140,15 @@ export const ch13: Chapter = {
         {
             id: 'audit-errors',
             title: {'zh-CN': '体检：错误和空格', en: 'An audit'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '交表之前先体检：C 列「人均」里有几个错误值？A 列有几个没填？COUNTIF 一次只能数一种错误；ISERROR 对任何错误都返回 TRUE，套上 SUMPRODUCT(--…) 就能全数出来。COUNTBLANK 数空格子。',
-                en: 'Before handing a sheet over, audit it: how many errors are in the per-head column C, and how many party sizes in A are missing? COUNTIF can count only one kind of error at a time; ISERROR is TRUE for any error, and wrapped in SUMPRODUCT(--…) it counts them all. COUNTBLANK counts empty cells.',
+                    '这张分账表我要交给会计了，交之前想先体检一下：C 列「人均」里一共有几个错误值？A 列有几桌人数没填？分别写在 F2 和 F3。',
+                en: "I'm about to hand this bill-splitting sheet to the accountant, and I'd like to check it first: how many errors are in the per-head column C, and how many tables have no party size in A? Put them in F2 and F3.",
+            },
+            point: {
+                'zh-CN':
+                    'COUNTIF 一次只能数一种错误；`ISERROR` 对任何错误都是 TRUE，`SUMPRODUCT(--ISERROR(区域))` 用 `--` 把 TRUE/FALSE 变成 1/0 再加起来，所有错误一次数完。`COUNTBLANK(区域)` 数空格子。',
+                en: 'COUNTIF counts only one kind of error at a time. `ISERROR` is TRUE for any error, and `SUMPRODUCT(--ISERROR(range))` turns TRUE/FALSE into 1/0 with `--` and adds them, counting every error at once. `COUNTBLANK(range)` counts empty cells.',
             },
             setup: [
                 ...headerRow(1, [
@@ -207,22 +201,6 @@ export const ch13: Chapter = {
                     uses: ['COUNTBLANK'],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '-- 把 TRUE/FALSE 变成 1/0，SUMPRODUCT 把它们加起来。',
-                        en: '-- turns TRUE/FALSE into 1/0, and SUMPRODUCT adds them up.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN':
-                            '=SUMPRODUCT(--ISERROR(C2:C11))、=COUNTBLANK(A2:A11)',
-                        en: '=SUMPRODUCT(--ISERROR(C2:C11)), =COUNTBLANK(A2:A11)',
-                    },
-                },
-            ],
             solution: {
                 F2: '=SUMPRODUCT(--ISERROR(C2:C11))',
                 F3: '=COUNTBLANK(A2:A11)',
@@ -239,11 +217,17 @@ export const ch13: Chapter = {
                 'zh-CN': '假设和公式分开',
                 en: 'Assumptions apart from formulas',
             },
-            body: {
+            ask: {
                 'zh-CN':
-                    '好的模型把所有假设放在格子里，公式只引用它们。B、C 两列是两套假设。在 B8 写利润 =（售价 − 成本）× 每天杯数 × 天数 − 房租，向右填充到 C8。再在 B10 用 IF 写出利润更高的那个方案名。',
-                en: 'A good model keeps every assumption in a cell and lets formulas only refer to them. Columns B and C are two sets of assumptions. In B8 write profit = (price − cost) × cups a day × days − rent, and fill it right into C8. Then in B10, use IF to name the scenario with the higher profit.',
+                    '我在想要不要搞促销：降价，但多卖几杯。两套方案的数都摆在 B、C 两列了。帮我在第 8 行算出每个方案一个月能赚多少（每杯毛利 × 每天杯数 × 天数，再减房租），再在 B10 写出哪个方案赚得多。',
+                en: "I'm weighing a promotion: lower price, more cups. Both plans' numbers are in columns B and C. Work out each plan's monthly profit in row 8 (margin per cup × cups a day × days, minus rent), and in B10 name the plan that earns more.",
             },
+            point: {
+                'zh-CN':
+                    '公式里只写格子，不写 26、180 这样的数：假设一改，结果就跟着变。先算的部分要括起来，`(售价-成本)*杯数` 和 `售价-成本*杯数` 是两回事。`IF(条件, 甲, 乙)` 也可以直接返回一个格子，比如方案名所在的表头。',
+                en: "Only cells in the formula, never numbers like 26 or 180, so changing an assumption changes the result. Bracket what goes first: `(price-cost)*cups` is not `price-cost*cups`. `IF(condition, a, b)` can return a cell too, such as the header holding a plan's name.",
+            },
+            keys: ['fillRight'],
             setup: [
                 {cell: 'B1', value: SCENARIO_NAMES[0], header: true},
                 {cell: 'C1', value: SCENARIO_NAMES[1], header: true},
@@ -298,22 +282,6 @@ export const ch13: Chapter = {
                     uses: ['IF'],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '公式里只出现格子，不出现 26、180 这样的数。这样改假设，结果就跟着变。',
-                        en: 'Only cells in the formula, never numbers like 26 or 180, so changing an assumption changes the result.',
-                    },
-                    keys: ['fillRight'],
-                },
-                {
-                    text: {
-                        'zh-CN': '=(B2-B3)*B4*B5-B6、=IF(C8>B8,C1,B1)',
-                        en: '=(B2-B3)*B4*B5-B6, =IF(C8>B8,C1,B1)',
-                    },
-                },
-            ],
             solution: {
                 ...fill('B8:C8', (_, c) => `=(${c}2-${c}3)*${c}4*${c}5-${c}6`),
                 B10: '=IF(C8>B8,C1,B1)',
@@ -327,10 +295,15 @@ export const ch13: Chapter = {
         {
             id: 'trim-lookup',
             title: {'zh-CN': '看不见的空格', en: 'Invisible spaces'},
-            body: {
+            ask: {
                 'zh-CN':
-                    'F 列的编号是从聊天记录里粘贴来的，有的前后带着空格，看不出来，但 VLOOKUP 会因此找不到。查找前先用 TRIM 把空格去掉。查出 G2:G5 的单价。',
-                en: 'The IDs in column F were pasted from a chat message, and some carry spaces you cannot see but VLOOKUP can. TRIM them before looking up. Find the prices in G2:G5.',
+                    '供应商在微信里发来几个商品编号，我粘到了 F 列。帮我在 G 列查出它们的单价。',
+                en: 'The supplier sent some product IDs over chat, and I pasted them into column F. Look up their prices in column G.',
+            },
+            point: {
+                'zh-CN':
+                    '粘贴来的文字常带着看不见的空格，「 P03」和「P03」不是同一个值，查找就会返回 #N/A。先用 `TRIM(文本)` 去掉首尾空格再查：`VLOOKUP(TRIM(编号), 表, 列号, FALSE)`。`LEN(x)` 能露出空格：长度比看到的多，就是有空格。',
+                en: 'Pasted text often carries invisible spaces, and " P03" is not "P03", so the lookup returns #N/A. Strip them with `TRIM(text)` before looking up: `VLOOKUP(TRIM(id), table, col, FALSE)`. `LEN(x)` gives them away: longer than it looks means spaces.',
             },
             setup: [
                 ...productTable(),
@@ -367,21 +340,6 @@ export const ch13: Chapter = {
                     ],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '=LEN(F2) 能看出空格：「P03」是 3，多出来的就是空格。',
-                        en: '=LEN(F2) reveals the spaces: "P03" is 3 long, and anything more is spaces.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': '=VLOOKUP(TRIM(F2),$A$2:$D$9,4,FALSE)',
-                        en: '=VLOOKUP(TRIM(F2),$A$2:$D$9,4,FALSE)',
-                    },
-                },
-            ],
             solution: fill(
                 'G2:G5',
                 (r) => `=VLOOKUP(TRIM(F${r}),$A$2:$D$9,4,FALSE)`
@@ -394,10 +352,15 @@ export const ch13: Chapter = {
         {
             id: 'reconcile',
             title: {'zh-CN': '对账', en: 'Reconciling'},
-            body: {
+            ask: {
                 'zh-CN':
-                    'I2:I5 已经用 SUMIF 按品类汇总好了。各品类加起来应该等于总金额——在 I7 写一个检查：两者相等时为 TRUE；I8 算出差额。然后找到差额的来源并修好它。',
-                en: 'I2:I5 already total the sales by category with SUMIF. The categories should add up to the grand total: in I7 write a check that is TRUE when the two agree, and in I8 the difference. Then find where the difference comes from and fix it.',
+                    '按品类的销售额已经汇总在 I 列了，可我总觉得加起来跟总金额对不上。帮我在 I7 放一个检查，对得上就显示 TRUE；I8 算出差多少。然后把差额的来源找出来修好。',
+                en: "The sales by category are already totalled in column I, but I have a feeling they don't add up to the grand total. Put a check in I7 that shows TRUE when they agree, and the difference in I8. Then track down where the gap comes from and fix it.",
+            },
+            point: {
+                'zh-CN':
+                    '比较本身就是公式：`=SUM(甲)=SUM(乙)` 得到 TRUE 或 FALSE，留在表里随时报警。差额往往正好是某一单的金额；SUMIF 要求品类名一字不差，后面多一个空格的那单就哪个品类都不算。',
+                en: "A comparison is a formula: `=SUM(a)=SUM(b)` gives TRUE or FALSE, and left in the sheet it keeps watch. A gap is often exactly one order's amount; SUMIF needs the category spelled exactly, so an order with a trailing space lands in no category at all.",
             },
             setup: [
                 ...orderTable().map((c) =>
@@ -455,20 +418,6 @@ export const ch13: Chapter = {
                     label: {'zh-CN': '差额', en: 'Difference'},
                     expect: {number: 0},
                     uses: ['SUM'],
-                },
-            ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN': `差额正好是某一单的金额。品类名后面多了一个空格，也算「不一样」。`,
-                        en: 'The difference is exactly one order\'s amount. A category with a trailing space counts as "different" too.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': `=SUM(I2:I5)=SUM(F2:F${LAST})、=SUM(F2:F${LAST})-SUM(I2:I5)；再把 D${BAD_ROW} 重新输入一遍。`,
-                        en: `=SUM(I2:I5)=SUM(F2:F${LAST}), =SUM(F2:F${LAST})-SUM(I2:I5); then retype D${BAD_ROW}.`,
-                    },
                 },
             ],
             solution: {

@@ -49,11 +49,17 @@ export const ch4: Chapter = {
         {
             id: 'if-target',
             title: {'zh-CN': '达标了吗', en: 'Did they make it?'},
-            body: {
+            ask: {
                 'zh-CN':
-                    'IF(条件, 成立时, 不成立时)：按条件二选一。销售额不低于目标就写「达标」，否则写「未达标」，填满 D2:D9。文字要放在英文双引号里。',
-                en: 'IF(condition, if true, if false) picks one of two results. Where sales are at least the target write "Met", otherwise "Not met"; fill D2:D9. Text goes inside double quotes.',
+                    '月底了，帮我看看每个人销售额达没达到目标：做到了就在 D 列写「达标」，没做到写「未达标」。正好踩线的也算达标。',
+                en: 'It\'s month end. Check whether each person\'s sales reached their target: write "Met" in column D if they did, "Not met" if they didn\'t. Landing exactly on the target counts as met.',
             },
+            point: {
+                'zh-CN':
+                    '`IF(条件, 成立时, 不成立时)` 按条件二选一。比较用 `>`、`>=`、`<`、`<=`、`=`、`<>`；「不低于」是 `>=`，不是 `>`。结果是文字时要放在英文双引号里，如 `"达标"`。',
+                en: '`IF(condition, if true, if false)` picks one of two results. Compare with `>`, `>=`, `<`, `<=`, `=` and `<>`; "at least" is `>=`, not `>`. Text results go in double quotes, like `"Met"`.',
+            },
+            keys: ['fillDown'],
             setup: [
                 ...headerRow(1, [
                     NAME,
@@ -93,21 +99,6 @@ export const ch4: Chapter = {
                     ],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN': '条件是 B2>=C2。',
-                        en: 'The condition is B2>=C2.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': '=IF(B2>=C2,"达标","未达标")，再向下填充。',
-                        en: '=IF(B2>=C2,"Met","Not met"), then fill down.',
-                    },
-                    keys: ['fillDown'],
-                },
-            ],
             solution: fill(
                 `D2:D${LAST}`,
                 (r) => `=IF(B${r}>=C${r},"达标","未达标")`
@@ -120,9 +111,15 @@ export const ch4: Chapter = {
         {
             id: 'if-and',
             title: {'zh-CN': '两个条件都要满足', en: 'Both conditions'},
-            body: {
-                'zh-CN': `奖金规则：销售额达标，并且出勤率不低于 95%，奖金 ${BONUS}，否则 0。AND(条件1, 条件2) 在两个条件都成立时才为真。算出 E2:E9。`,
-                en: `The bonus is ${BONUS} when sales reach the target AND attendance is at least 95%; otherwise 0. AND(cond1, cond2) is true only when both hold. Work out E2:E9.`,
+            ask: {
+                'zh-CN':
+                    '这个月的奖金：销售额达标、出勤率又不低于 95% 的，发 500；两条差一条都没有。帮我把每个人的奖金算在 E 列。',
+                en: "This month's bonus: 500 for anyone who reached their sales target and also had at least 95% attendance; miss either and it's 0. Work out everyone's bonus in column E.",
+            },
+            point: {
+                'zh-CN':
+                    '`AND(条件1, 条件2, …)` 所有条件都成立才为真，`OR(…)` 只要一个成立就为真。把它放在 IF 的条件位置：`IF(AND(…, …), 成立时, 不成立时)`。百分比在格子里存的是小数，95% 就是 `0.95`。',
+                en: "`AND(cond1, cond2, …)` is true only when every condition holds; `OR(…)` when any one does. Put it where IF's condition goes: `IF(AND(…, …), if true, if false)`. A percentage is stored as a fraction, so 95% is `0.95`.",
             },
             setup: [
                 ...headerRow(1, [
@@ -173,21 +170,6 @@ export const ch4: Chapter = {
                     ],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            'AND 放在 IF 的条件位置：IF(AND(…, …), 500, 0)。',
-                        en: 'AND goes where the IF condition goes: IF(AND(…, …), 500, 0).',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': `=IF(AND(B2>=C2,D2>=0.95),${BONUS},0)`,
-                        en: `=IF(AND(B2>=C2,D2>=0.95),${BONUS},0)`,
-                    },
-                },
-            ],
             solution: fill(
                 `E2:E${LAST}`,
                 (r) => `=IF(AND(B${r}>=C${r},D${r}>=0.95),${BONUS},0)`
@@ -200,10 +182,15 @@ export const ch4: Chapter = {
         {
             id: 'ifs-grade',
             title: {'zh-CN': '多档评级', en: 'Grades'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '按考核分评级：90 及以上 A，80 及以上 B，60 及以上 C，其余 D。IFS(条件1, 结果1, 条件2, 结果2, …) 从左往右找第一个成立的条件。用 IFS 填满 C2:C9。',
-                en: 'Grade the review scores: 90 and up is A, 80 and up B, 60 and up C, anything else D. IFS(cond1, result1, cond2, result2, …) returns the result of the first condition that holds. Fill C2:C9 with IFS.',
+                    '季度考核分出来了。90 分及以上评 A，80 分及以上 B，60 分及以上 C，其余 D。帮我把每个人的评级填在 C 列。',
+                en: "The quarterly review scores are in. 90 and up is an A, 80 and up a B, 60 and up a C, anything else a D. Fill in everyone's grade in column C.",
+            },
+            point: {
+                'zh-CN':
+                    '多档判断用 `IFS(条件1, 结果1, 条件2, 结果2, …)`，这里一层套一层的 IF 不算数。IFS 遇到第一个成立的条件就停，所以要从最高档往下写；最后的「其余」写成 `TRUE, 结果`，TRUE 总是成立。',
+                en: 'For several bands use `IFS(cond1, result1, cond2, result2, …)`; nested IFs don\'t count here. IFS stops at the first condition that holds, so write the bands from the highest down, and make the final "anything else" `TRUE, result`, since TRUE always holds.',
             },
             setup: [
                 ...headerRow(1, [
@@ -242,22 +229,6 @@ export const ch4: Chapter = {
                     ],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '最后一档「其余」写成 TRUE, "D"：TRUE 总是成立。',
-                        en: 'Write the last band, "anything else", as TRUE, "D": TRUE always holds.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN':
-                            '=IFS(B2>=90,"A",B2>=80,"B",B2>=60,"C",TRUE,"D")',
-                        en: '=IFS(B2>=90,"A",B2>=80,"B",B2>=60,"C",TRUE,"D")',
-                    },
-                },
-            ],
             solution: fill(
                 `C2:C${LAST}`,
                 (r) =>
@@ -271,10 +242,15 @@ export const ch4: Chapter = {
         {
             id: 'switch-dept',
             title: {'zh-CN': '编码换名字', en: 'Codes to names'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '部门编码 A 是门店，B 是烘焙，C 是外卖。SWITCH(值, 情况1, 结果1, 情况2, 结果2, …) 按值逐个对照。在 C2:C9 写出部门名。',
-                en: 'Department code A is the Store, B the Bakery, C Delivery. SWITCH(value, case1, result1, case2, result2, …) matches the value case by case. Write the department names in C2:C9.',
+                    '系统导出来的部门只有编码：A 是门店，B 是烘焙，C 是外卖。排班表要给人看，帮我在 C 列写出部门名。',
+                en: 'The system exports departments as codes only: A is the Store, B the Bakery, C Delivery. The rota is for people to read, so write the department names in column C.',
+            },
+            point: {
+                'zh-CN':
+                    '一个值对应一个结果时，用 `SWITCH(值, 情况1, 结果1, 情况2, 结果2, …)` 逐个对照，比一串 IF 直接。编码本身也是文字，要加引号，如 `"A"`。',
+                en: 'When each value maps to one result, `SWITCH(value, case1, result1, case2, result2, …)` matches it case by case, more directly than a chain of IFs. The codes are text too, so quote them, like `"A"`.',
             },
             setup: [
                 ...headerRow(1, [
@@ -296,20 +272,6 @@ export const ch4: Chapter = {
                     uses: ['SWITCH'],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN': '每一对是「编码, 名字」，编码也要加引号。',
-                        en: 'Each pair is "code", "name"; the codes are text too, so quote them.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': '=SWITCH(B2,"A","门店","B","烘焙","C","外卖")',
-                        en: '=SWITCH(B2,"A","Store","B","Bakery","C","Delivery")',
-                    },
-                },
-            ],
             solution: fill(
                 `C2:C${LAST}`,
                 (r) => `=SWITCH(B${r},"A","门店","B","烘焙","C","外卖")`
@@ -322,10 +284,15 @@ export const ch4: Chapter = {
         {
             id: 'iferror',
             title: {'zh-CN': '除以 0 怎么办', en: 'Dividing by zero'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '每个摊位的杯均价 = 营业额 ÷ 杯数。没开张的摊位杯数是 0，除以 0 会报错 #DIV/0!。IFERROR(公式, 出错时) 在出错时换成你给的值。算出 D2:D6，出错的显示「—」。',
-                en: 'Average per cup is revenue ÷ cups for each stall. Stalls that never opened sold 0 cups, and dividing by 0 gives #DIV/0!. IFERROR(formula, if error) swaps an error for a value you choose. Work out D2:D6, showing "—" where it fails.',
+                    '帮我算出每个摊位一杯平均卖多少钱，放在 D 列。有两个摊位这周没开张，一杯没卖，那两格别显示错误，写个「—」就行。',
+                en: 'Work out what each stall averaged per cup, in column D. Two stalls never opened this week and sold no cups; don\'t show an error there, put "—" instead.',
+            },
+            point: {
+                'zh-CN':
+                    '除以 0 会得到 `#DIV/0!`。`IFERROR(公式, 出错时)` 在公式出错时换成你给的值，不出错就照常给结果。先写好原来的公式，再把它整个包进 IFERROR 的第一个参数。',
+                en: "Dividing by 0 gives `#DIV/0!`. `IFERROR(formula, if error)` swaps an error for the value you give and otherwise returns the result as usual. Write the plain formula first, then wrap all of it as IFERROR's first argument.",
             },
             setup: [
                 ...headerRow(1, [
@@ -359,21 +326,6 @@ export const ch4: Chapter = {
                             via: fill('D2:D6', (r) => `=B${r}/C${r}`),
                         },
                     ],
-                },
-            ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '先写 =B2/C2，再把它整个放进 IFERROR 的第一个参数。',
-                        en: 'Write =B2/C2 first, then put all of it inside IFERROR as the first argument.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': '=IFERROR(B2/C2,"—")',
-                        en: '=IFERROR(B2/C2,"—")',
-                    },
                 },
             ],
             solution: fill('D2:D6', (r) => `=IFERROR(B${r}/C${r},"—")`),

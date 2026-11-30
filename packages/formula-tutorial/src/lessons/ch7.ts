@@ -83,11 +83,17 @@ export const ch7: Chapter = {
         {
             id: 'dates-are-numbers',
             title: {'zh-CN': '日期就是数字', en: 'Dates are numbers'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '表格里的日期其实是「从 1900 年起的第几天」，只是显示成了日期。所以日期可以直接加减：加 30 就是 30 天后，两个日期相减就是相隔几天。算出 B2 和 C2。',
-                en: 'A date in a spreadsheet is really a count of days since 1900, displayed as a date. So dates add and subtract: plus 30 is thirty days later, and one date minus another is the days between them. Work out B2 and C2.',
+                    'A2 那天新进了一批咖啡豆，保质期 30 天。帮我在 B2 算出 30 天后是哪天，再在 C2 算算这一天离元旦（E2）过去了多少天。',
+                en: "A batch of coffee beans came in on the date in A2, and they keep for 30 days. In B2, work out the date 30 days later; in C2, how many days that delivery came after New Year's Day (E2).",
             },
+            point: {
+                'zh-CN':
+                    '表格里的日期其实是「从 1900 年起的第几天」，只是显示成了日期，所以能直接加减：日期 + 数字 = 日期，日期 − 日期 = 相隔天数。把日期格子改成「常规」格式，就能看到背后的数字。下面的键能插入今天的日期。',
+                en: "A date in a spreadsheet is really a count of days since 1900, shown as a date, so dates add and subtract: date + number = date, date − date = days between. Switch a date cell to the General format to see the number behind it. The key below inserts today's date.",
+            },
+            keys: ['insertDate'],
             setup: [
                 ...headerRow(1, [
                     DATE,
@@ -118,17 +124,6 @@ export const ch7: Chapter = {
                     formula: true,
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '把 A2 的格式改成「常规」，就能看到它背后的数字。顺便：下面的键能插入今天的日期。',
-                        en: "Switch A2 to the General format to see the number behind it. By the way, this key inserts today's date.",
-                    },
-                    keys: ['insertDate'],
-                },
-                {text: {'zh-CN': '=A2+30、=A2-E2', en: '=A2+30, =A2-E2'}},
-            ],
             solution: {B2: '=A2+30', C2: '=A2-E2'},
             recap: {
                 'zh-CN': '日期 + 数字 = 日期，日期 − 日期 = 天数。',
@@ -138,10 +133,15 @@ export const ch7: Chapter = {
         {
             id: 'month-start',
             title: {'zh-CN': '拆开再拼回去', en: 'Apart and back together'},
-            body: {
+            ask: {
                 'zh-CN':
-                    'YEAR、MONTH、DAY 从日期里取出年、月、日；DATE(年, 月, 日) 再把它们拼成日期。在 B 列算出每个订单所在月份的第一天。',
-                en: 'YEAR, MONTH and DAY take a date apart; DATE(year, month, day) puts one together. In column B, work out the first day of the month each order falls in.',
+                    '我想把订单按月归类，第一步是给每张订单标上它所在月份的第一天。帮我填在 B 列。',
+                en: 'I want to group orders by month, and the first step is to label each order with the first day of its month. Fill that in column B.',
+            },
+            point: {
+                'zh-CN':
+                    '`YEAR`、`MONTH`、`DAY` 从日期里取出年、月、日；`DATE(年, 月, 日)` 再把它们拼回日期。拆开、改掉一部分、再拼回去，很多日期计算都是这个套路：这里年和月照抄，日换成 1。',
+                en: '`YEAR`, `MONTH` and `DAY` take a date apart; `DATE(year, month, day)` puts one back together. Take apart, change one piece, put back: many date calculations go that way. Here, keep the year and month and make the day 1.',
             },
             setup: [
                 ...headerRow(1, [
@@ -165,20 +165,6 @@ export const ch7: Chapter = {
                     uses: ['DATE', 'YEAR', 'MONTH'],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN': '年和月照抄，日写 1。',
-                        en: 'Keep the year and month; make the day 1.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': '=DATE(YEAR(A2),MONTH(A2),1)',
-                        en: '=DATE(YEAR(A2),MONTH(A2),1)',
-                    },
-                },
-            ],
             solution: fill('B2:B9', (r) => `=DATE(YEAR(A${r}),MONTH(A${r}),1)`),
             recap: {
                 'zh-CN': '拆开、改一部分、再拼回去——很多日期计算都是这个套路。',
@@ -188,11 +174,17 @@ export const ch7: Chapter = {
         {
             id: 'tenure',
             title: {'zh-CN': '工龄', en: 'Years of service'},
-            body: {
+            ask: {
                 'zh-CN':
-                    'DATEDIF(开始, 结束, "Y") 算两个日期之间满了几年（"M" 是月，"D" 是天）。B1 是固定的「今天」。算出每个人的工龄。',
-                en: 'DATEDIF(start, end, "Y") counts the whole years between two dates ("M" months, "D" days). B1 holds a fixed "today". Work out everyone\'s years of service.',
+                    '年底要按工龄发红包。B1 是今天的日期，帮我在 C 列算出每个人到今天满了几年。',
+                en: "Year-end bonuses go by years of service. B1 holds today's date; in column C, work out how many full years each person has been with us as of today.",
             },
+            point: {
+                'zh-CN':
+                    '`DATEDIF(开始, 结束, "Y")` 算两个日期之间满了几年，`"M"` 是满几个月，`"D"` 是天数。「今天」对每一行都一样，往下填充前要锁住它，否则引用会滑到空格子上，结束比开始还早，结果变成 `#NUM!`。',
+                en: '`DATEDIF(start, end, "Y")` counts the whole years between two dates; `"M"` counts whole months and `"D"` days. "Today" is the same for every row, so pin it before filling down; otherwise the reference slides onto blank cells, the end comes before the start, and you get `#NUM!`.',
+            },
+            keys: ['cycleRef'],
             setup: [
                 {
                     cell: 'A1',
@@ -241,21 +233,6 @@ export const ch7: Chapter = {
                     ],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN': '「今天」对每一行都一样，要锁住。',
-                        en: '"Today" is the same for every row, so pin it.',
-                    },
-                    keys: ['cycleRef'],
-                },
-                {
-                    text: {
-                        'zh-CN': '=DATEDIF(B4,$B$1,"Y")',
-                        en: '=DATEDIF(B4,$B$1,"Y")',
-                    },
-                },
-            ],
             solution: fill(`C4:C${N + 3}`, (r) => `=DATEDIF(B${r},$B$1,"Y")`),
             recap: {
                 'zh-CN':
@@ -266,10 +243,15 @@ export const ch7: Chapter = {
         {
             id: 'due-dates',
             title: {'zh-CN': '到期日与工作日', en: 'Due dates and workdays'},
-            body: {
+            ask: {
                 'zh-CN':
-                    'EDATE(日期, 月数) 是几个月后的同一天（月底会自动对齐，1 月 31 日加 1 个月是 2 月 28 日）；EOMONTH(日期, 0) 是当月最后一天；NETWORKDAYS(开始, 结束) 数中间有几个工作日。填满 C、D、E 三列。',
-                en: 'EDATE(date, months) is the same day some months later (it snaps to month end: Jan 31 plus one month is Feb 28). EOMONTH(date, 0) is the last day of that month. NETWORKDAYS(start, end) counts the weekdays between. Fill columns C, D and E.',
+                    '这几份供货合同，A 列是开始日期，B 列是签了几个月。帮我在 C 列算出到期日，D 列是开始那个月的月底，E 列是从开始那天到月底还有几个工作日，我好排第一批送货。',
+                en: 'For these supply contracts, column A is the start date and column B how many months each runs. In column C, work out the due date; in D, the last day of the starting month; and in E, how many workdays there are from the start to that month end, so I can plan the first deliveries.',
+            },
+            point: {
+                'zh-CN':
+                    '月份长短不一，别自己加 30 天。`EDATE(日期, 月数)` 是几个月后的同一天，遇到月底会自动对齐（1 月 31 日加 1 个月是 2 月 28 日）；`EOMONTH(日期, 0)` 是当月最后一天；`NETWORKDAYS(开始, 结束)` 数周一到周五的天数，两头都算。',
+                en: "Months differ in length, so don't add 30 days. `EDATE(date, months)` is the same day some months later, snapping to month end (Jan 31 plus one month is Feb 28); `EOMONTH(date, 0)` is the last day of that month; `NETWORKDAYS(start, end)` counts Monday to Friday, both ends included.",
             },
             setup: [
                 ...headerRow(1, [
@@ -309,21 +291,6 @@ export const ch7: Chapter = {
                     uses: ['NETWORKDAYS'],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN': '工作日从开始那天数到月底那天，两头都算。',
-                        en: 'Count workdays from the start to the month end, both days included.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN':
-                            '=EDATE(A2,B2)、=EOMONTH(A2,0)、=NETWORKDAYS(A2,D2)',
-                        en: '=EDATE(A2,B2), =EOMONTH(A2,0), =NETWORKDAYS(A2,D2)',
-                    },
-                },
-            ],
             solution: {
                 ...fill('C2:C5', (r) => `=EDATE(A${r},B${r})`),
                 ...fill('D2:D5', (r) => `=EOMONTH(A${r},0)`),
@@ -338,10 +305,15 @@ export const ch7: Chapter = {
         {
             id: 'sum-by-month',
             title: {'zh-CN': '按月汇总', en: 'Totals by month'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '没有「月份」列，也能按月汇总：一个月就是「不早于当月 1 日，并且早于下月 1 日」。H 列是每月的第一天，在 I 列用 SUMIFS 加两个日期条件，算出每月销售额。',
-                en: 'You can total by month without a month column: a month is "on or after the 1st, and before the next month\'s 1st". Column H holds each month\'s first day; in column I, use SUMIFS with those two date conditions to total each month.',
+                    '这张订单表没有「月份」那一列，但我还是想知道 1、2、3 月各卖了多少钱。H 列是每个月的 1 号，帮我把每月销售额填在 I 列。',
+                en: "This order list has no month column, but I still want to know what we sold in January, February and March. Column H has the 1st of each month; put each month's sales in column I.",
+            },
+            point: {
+                'zh-CN':
+                    '一个月就是「不早于当月 1 日，并且早于下月 1 日」，在 `SUMIFS` 里对日期列写两个条件：`">="&月初` 和 `"<"&EDATE(月初, 1)`。只写下限的话，后面几个月也会被加进来。',
+                en: 'A month is "on or after the 1st, and before next month\'s 1st": give `SUMIFS` two conditions on the date column, `">="&first` and `"<"&EDATE(first, 1)`. With only the lower bound, the later months get added in too.',
             },
             setup: [
                 ...headerRow(1, [DATE, T.item, T.qty, T.amount]),
@@ -393,21 +365,6 @@ export const ch7: Chapter = {
                             ),
                         },
                     ],
-                },
-            ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN': '下个月 1 日就是 EDATE(H2,1)。',
-                        en: "Next month's 1st is EDATE(H2,1).",
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN':
-                            '=SUMIFS($D$2:$D$21,$A$2:$A$21,">="&H2,$A$2:$A$21,"<"&EDATE(H2,1))',
-                        en: '=SUMIFS($D$2:$D$21,$A$2:$A$21,">="&H2,$A$2:$A$21,"<"&EDATE(H2,1))',
-                    },
                 },
             ],
             solution: fill(

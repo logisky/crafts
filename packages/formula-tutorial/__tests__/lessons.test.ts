@@ -8,7 +8,7 @@
 //   4. the expected values typed in as constants do NOT pass wherever the
 //      lesson asks for a formula or a function.
 
-import {describe, expect, it} from 'vitest'
+import {afterEach, describe, expect, it} from 'vitest'
 import {handle} from 'logisheets/wasm/logisheets_wasm_server'
 import type {EditPayload} from 'logisheets-web'
 import {cellName, cellsOf, parseCell} from '../src/a1'
@@ -23,8 +23,17 @@ import {
 } from '../src/sheet'
 import type {Expect, I18n, Lesson, Locale, Target} from '../src/types'
 
+// Every test opens its own book in the one wasm instance; without releasing
+// them each test runs slower than the last, until vitest's worker RPC times
+// out partway through the course.
+const opened: number[] = []
+afterEach(() => {
+    for (const id of opened.splice(0)) handle('release', id)
+})
+
 function newBook(): Workbook {
     const id = handle('newWorkbook', null) as number
+    opened.push(id)
     const call = (method: string, value?: unknown) =>
         Promise.resolve(
             handle(value === undefined ? method : {method, value}, id)
@@ -114,6 +123,30 @@ describe('the course', () => {
             for (const a1 of Object.keys(l.solution))
                 expect(known, `${l.id} ${a1}`).toContain(a1)
         }
+    })
+
+    it('says what to do and what it teaches, in both languages', () => {
+        for (const l of LESSONS)
+            for (const loc of ['zh-CN', 'en'] as const) {
+                expect(l.ask[loc].trim(), `${l.id} ask ${loc}`).not.toBe('')
+                expect(l.point[loc].trim(), `${l.id} point ${loc}`).not.toBe('')
+            }
+    })
+
+    // The key idea is always on screen; if it spelled out the formula, the
+    // lesson would be copy-typing. The answer has its own button.
+    it('never gives the answer away in the key idea', () => {
+        for (const l of LESSONS)
+            for (const answer of Object.values(l.solution))
+                for (const loc of ['zh-CN', 'en'] as const) {
+                    const formula = say(answer, loc)
+                    if (!formula.startsWith('=')) continue
+                    const bare = (s: string) => s.replace(/\s+/g, '')
+                    expect(
+                        bare(l.point[loc]),
+                        `${l.id} point ${loc} shows ${formula}`
+                    ).not.toContain(bare(formula.slice(1)))
+                }
     })
 })
 

@@ -1,5 +1,6 @@
-// The shortcuts hints mention, shown as key caps. Nothing here is detected:
-// a hint says "there is a faster way", the checker only reads cells.
+// The shortcuts a lesson's key idea mentions, shown as key caps. Nothing here
+// is detected: the lesson says "there is a faster way", the checker only reads
+// cells.
 //
 // Mirrors the host's table (LogiSheets packages/engine/src/lib/components/
 // shortcuts.ts) for the keys we name. `primary` is ⌘ on macOS and Ctrl

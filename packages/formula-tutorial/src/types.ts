@@ -75,18 +75,24 @@ export interface Target {
     quiet?: boolean
 }
 
-export interface Hint {
-    text: I18n
-    /** Shortcuts shown as key caps after the text. Never checked. */
-    keys?: ShortcutId[]
-}
-
 export interface Lesson {
     /** Progress is stored under this; never rename one that has shipped. */
     id: string
     title: I18n
-    /** Two to four sentences: the idea, not the keystrokes. */
-    body: I18n
+    /**
+     * Manager Lin, in her own voice: what happened in the shop, what she
+     * needs worked out, and where it goes. The WHY and the WHAT, never the
+     * how: no function names, no technique.
+     */
+    ask: I18n
+    /**
+     * The one thing this lesson teaches, shown up front and highlighted:
+     * the idea plus its general form (`SUMIF(range, criteria, sum_range)`),
+     * not this lesson's formula. Text in `backticks` is set as code.
+     */
+    point: I18n
+    /** Shortcuts that go with the point, shown as key caps. Never checked. */
+    keys?: ShortcutId[]
     setup: SetupCell[]
     /**
      * The cell selected when the lesson opens. Defaults to the first target;
@@ -96,8 +102,6 @@ export interface Lesson {
     /** Column widths in Excel character units, by column letter. */
     colWidths?: Record<string, number>
     targets: Target[]
-    /** Opened one at a time; the shortcuts live here. */
-    hints: Hint[]
     /**
      * The model answer, cell by cell; an {@link I18n} when what to type
      * depends on the language the sheet was laid out in. The self-test writes it and expects

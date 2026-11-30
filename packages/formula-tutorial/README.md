@@ -11,21 +11,21 @@ in the LogiSheets repo.
 
 Only two things, per cell: **the value**, and **which functions the formula
 calls** (must use / must not use). Keystrokes are never checked; shortcuts
-appear in hints as key caps. Lessons are laid out so a wrong method gives a
+appear beside the lesson's key idea as key caps. Lessons are laid out so a wrong method gives a
 wrong value, and common mistakes are written down as *traps* — a known wrong
 value with its own diagnosis ("filling down moved the tax-rate reference too").
 
 ## Layout
 
 ```
-src/types.ts        the lesson model (Lesson, Target, Expect, Trap, Hint)
+src/types.ts        the lesson model (Lesson, Target, Expect, Trap)
 src/lessons/        the course: data.ts (the shop) + ch0…ch14, 67 lessons
 src/check.ts        judging a cell / target / lesson (pure)
 src/formula.ts      which functions a formula calls
 src/sheet.ts        finding, wiping and laying out the tutorial sheet
 src/view.ts         cell tints and the "show answer" lines
 src/i18n.ts         panel strings, en + zh-CN
-src/shortcuts.ts    key caps for hints, per platform and keymap
+src/shortcuts.ts    key caps for key ideas, per platform and keymap
 src/progress.ts     progress in window.craftStorage (follows the device)
 index.html          the panel
 ```

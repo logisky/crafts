@@ -70,10 +70,15 @@ export const ch8: Chapter = {
         {
             id: 'vlookup',
             title: {'zh-CN': '按编号查单价', en: 'Price by ID'},
-            body: {
+            ask: {
                 'zh-CN':
-                    'VLOOKUP(找什么, 表, 第几列, FALSE) 在表的第一列找到它，返回同一行第几列的值；FALSE 表示必须完全相同。查不到时返回 #N/A，IFNA(公式, 替代值) 可以把它换掉。在 G 列查出单价，查不到的写「无」。',
-                en: 'VLOOKUP(what, table, column, FALSE) finds a value in the table\'s first column and returns the given column from that row; FALSE means it must match exactly. When nothing matches it returns #N/A, which IFNA(formula, instead) can replace. Look up the prices in column G, writing "None" where there is no such item.',
+                    '外卖平台的单子只写商品编号。帮我在 G 列把 F 列每个编号的单价查出来。有个编号是客人照着旧菜单报的，咱们早就不卖了，那一格写「无」，别让它报错。',
+                en: 'Delivery-app orders only show item IDs. Look up the price for each ID in column F and put it in column G. One ID came off an old menu and we don\'t sell it any more: write "None" there rather than leave an error.',
+            },
+            point: {
+                'zh-CN':
+                    '`VLOOKUP(找什么, 表, 第几列, FALSE)` 在表的第一列找到它，返回同一行第几列的值；`FALSE` 表示必须一模一样。查不到会得到 `#N/A`，用 `IFNA(公式, 替代值)` 把它换掉（这里要用 `IFNA`，`IFERROR` 不算）。表的区域记得锁住，往下填充时才不会跟着跑。',
+                en: "`VLOOKUP(what, table, column, FALSE)` finds a value in the table's first column and returns the given column from that row; `FALSE` means it must match exactly. A miss gives `#N/A`, which `IFNA(formula, instead)` replaces (use `IFNA` here; `IFERROR` doesn't count). Pin the table range so it stays put when you fill down.",
             },
             setup: [
                 ...productTable(),
@@ -107,20 +112,6 @@ export const ch8: Chapter = {
                     ],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN': '表是 $A$2:$D$9（锁住），单价在第 4 列。',
-                        en: 'The table is $A$2:$D$9 (pinned), and the price is its 4th column.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': '=IFNA(VLOOKUP(F2,$A$2:$D$9,4,FALSE),"无")',
-                        en: '=IFNA(VLOOKUP(F2,$A$2:$D$9,4,FALSE),"None")',
-                    },
-                },
-            ],
             solution: fill(
                 'G2:G6',
                 (r) => `=IFNA(VLOOKUP(F${r},$A$2:$D$9,4,FALSE),"无")`
@@ -134,10 +125,15 @@ export const ch8: Chapter = {
         {
             id: 'tiered-lookup',
             title: {'zh-CN': '阶梯提成', en: 'Commission tiers'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '提成按阶梯算：销售额达到 E 列的门槛，就用对应的比例。VLOOKUP 的第四个参数写 TRUE（近似匹配）时，会找「不超过它的最大门槛」——门槛要从小到大排。算出 C 列的提成比例。',
-                en: "Commission is tiered: reach a threshold in column E and its rate applies. With TRUE as VLOOKUP's fourth argument (approximate match) it finds the largest threshold not above the value, so the thresholds must run smallest first. Work out the rates in column C.",
+                    '这个月的提成要发了。规则在 E、F 两列：销售额到了哪一档门槛，就按那一档的比例。帮我把每个人的提成比例填在 C 列。',
+                en: "Commission is due this month. The rule is in columns E and F: reach a threshold and that band's rate applies. Fill in everyone's rate in column C.",
+            },
+            point: {
+                'zh-CN':
+                    '`VLOOKUP` 的第四个参数写 `TRUE`（或者不写）就是近似匹配：找「不超过它的最大门槛」，正好用来查阶梯。前提是门槛从小到大排。写 `FALSE` 的话，像 12800 这样的数一个也找不到。',
+                en: "With `TRUE` (or nothing) as `VLOOKUP`'s fourth argument, it does an approximate match: the largest threshold not above the value, which is exactly a tier lookup. The thresholds must run smallest first. With `FALSE`, a value like 12800 finds nothing at all.",
             },
             setup: [
                 ...headerRow(1, [
@@ -188,20 +184,6 @@ export const ch8: Chapter = {
                     ],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN': '表是 $E$2:$F$5，比例在第 2 列。',
-                        en: 'The table is $E$2:$F$5, with the rate in its 2nd column.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': '=VLOOKUP(B2,$E$2:$F$5,2,TRUE)',
-                        en: '=VLOOKUP(B2,$E$2:$F$5,2,TRUE)',
-                    },
-                },
-            ],
             solution: fill(
                 `C2:C${STAFF.length + 1}`,
                 (r) => `=VLOOKUP(B${r},$E$2:$F$5,2,TRUE)`
@@ -214,10 +196,15 @@ export const ch8: Chapter = {
         {
             id: 'index-match',
             title: {'zh-CN': '往左查', en: 'Looking left'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '按名字查编号，可编号在名字的左边，VLOOKUP 只能往右查。MATCH(找什么, 一列, 0) 返回它在第几行；INDEX(一列, 第几行) 取出那一行的值。两个合起来，往哪个方向都能查。',
-                en: 'Look up IDs by name, but the ID sits left of the name and VLOOKUP only looks right. MATCH(what, column, 0) returns which row it is in; INDEX(column, row) takes the value at that row. Together they look in any direction.',
+                    '供货商只认编号，可我手上的清单写的是商品名。帮我在 G 列把这几样东西的编号查出来。',
+                en: 'The supplier only goes by ID, but my list has item names. Look up the IDs of these items in column G.',
+            },
+            point: {
+                'zh-CN':
+                    '编号在名字左边，`VLOOKUP` 只能往右查（这里也不让用它）。`MATCH(找什么, 一列, 0)` 告诉你它在第几行，`INDEX(另一列, 第几行)` 取出那一行的值：`INDEX(要取的列, MATCH(找什么, 要找的列, 0))`，往哪个方向都能查。先单独写 `MATCH` 看看得到几，再套进 `INDEX`。',
+                en: "The ID sits left of the name, and `VLOOKUP` only looks right (and isn't allowed here). `MATCH(what, column, 0)` tells you which row it's on; `INDEX(other column, row)` takes the value at that row. Together, `INDEX(return column, MATCH(what, search column, 0))` looks in any direction. Try the `MATCH` on its own first to see the number, then wrap it in `INDEX`.",
             },
             setup: [
                 ...productTable(),
@@ -238,21 +225,6 @@ export const ch8: Chapter = {
                     avoids: ['VLOOKUP'],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '先单独写 MATCH(F2,$B$2:$B$9,0) 看看得到几，再把它放进 INDEX。',
-                        en: 'Write MATCH(F2,$B$2:$B$9,0) on its own first to see the number, then put it inside INDEX.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': '=INDEX($A$2:$A$9,MATCH(F2,$B$2:$B$9,0))',
-                        en: '=INDEX($A$2:$A$9,MATCH(F2,$B$2:$B$9,0))',
-                    },
-                },
-            ],
             solution: fill(
                 'G2:G5',
                 (r) => `=INDEX($A$2:$A$9,MATCH(F${r},$B$2:$B$9,0))`
@@ -265,10 +237,15 @@ export const ch8: Chapter = {
         {
             id: 'two-way-lookup',
             title: {'zh-CN': '二维查找', en: 'Two-way lookup'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '价目表：行是饮品，列是杯型。INDEX(表, 第几行, 第几列) 可以同时给行和列，各用一个 MATCH 找出来。查出 C10:C12 的价格。',
-                en: 'A price grid: drinks down the side, sizes across the top. INDEX(table, row, column) takes both a row and a column; find each with its own MATCH. Look up the prices in C10:C12.',
+                    '上面是新价目表，饮品按杯型定价。下面三位客人问了价，帮我在 C10:C12 填上各自该收多少。',
+                en: 'Up top is the new price list, priced by drink and by size. Three customers below asked for a price; fill in what each one pays in C10:C12.',
+            },
+            point: {
+                'zh-CN':
+                    '`INDEX(表, 第几行, 第几列)` 可以同时给行和列，各用一个 `MATCH` 找出来：行在左边那一列里找，列在表头那一行里找。`INDEX(表, MATCH(饮品, 行标题, 0), MATCH(杯型, 列标题, 0))`。',
+                en: '`INDEX(table, row, column)` takes both a row and a column; find each with its own `MATCH`, the row in the labels down the side and the column in the header across the top: `INDEX(table, MATCH(drink, row labels, 0), MATCH(size, column labels, 0))`.',
             },
             setup: [
                 ...SIZES.map((value, i) => ({
@@ -302,22 +279,6 @@ export const ch8: Chapter = {
                         number: PRODUCTS[DRINKS[d]].price + SIZE_EXTRA[s],
                     })),
                     uses: ['INDEX', 'MATCH'],
-                },
-            ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '行号：MATCH(A10,$A$2:$A$6,0)；列号：MATCH(B10,$B$1:$D$1,0)。',
-                        en: 'The row: MATCH(A10,$A$2:$A$6,0); the column: MATCH(B10,$B$1:$D$1,0).',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN':
-                            '=INDEX($B$2:$D$6,MATCH(A10,$A$2:$A$6,0),MATCH(B10,$B$1:$D$1,0))',
-                        en: '=INDEX($B$2:$D$6,MATCH(A10,$A$2:$A$6,0),MATCH(B10,$B$1:$D$1,0))',
-                    },
                 },
             ],
             solution: fill(

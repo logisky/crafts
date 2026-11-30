@@ -21,7 +21,30 @@
     .muted { color: #6b7280; font-size: 12px; }
     .eyebrow { color: #6b7280; font-size: 12px; font-weight: 600; }
     .lesson-title { font-size: 15px; font-weight: 700; margin: 4px 0 6px; }
-    .body { color: #374151; }
+    .ask { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+    .avatar {
+      flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%;
+      background: #7c4a2d; color: #fff; font-weight: 700; font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .bubble {
+      position: relative; background: #fdf8f3; border: 1px solid #eadccd;
+      border-radius: 4px 10px 10px 10px; padding: 8px 10px; color: #374151;
+    }
+    .bubble .who { font-size: 11px; font-weight: 700; color: #7c4a2d; margin-bottom: 2px; }
+    .point {
+      border-left: 3px solid #2563eb; background: #eff6ff; border-radius: 0 6px 6px 0;
+      padding: 8px 10px; color: #1e293b;
+    }
+    .point .label { font-size: 11px; font-weight: 700; color: #1d4ed8; letter-spacing: .02em; margin-bottom: 2px; }
+    .point code, .bubble code {
+      font: 12px ui-monospace, Menlo, monospace; background: #fff; padding: 0 4px;
+      border-radius: 3px; border: 1px solid #bfdbfe;
+      /* A long signature wraps at the spaces after its commas; CJK words and
+         short refs like $A1 stay whole. */
+      word-break: keep-all; overflow-wrap: anywhere;
+      -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    }
     .section { font-size: 12px; font-weight: 700; color: #4b5563; margin: 12px 0 6px; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center;
@@ -48,7 +71,6 @@
     .task .summary { margin-left: auto; font-size: 12px; color: #6b7280; }
     .task .detail { margin: 2px 0 0 26px; color: #b91c1c; font-size: 12px; }
 
-    .hint { background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 6px; padding: 8px 10px; margin-bottom: 6px; }
     kbd {
       display: inline-block; min-width: 20px; padding: 0 5px; margin: 0 1px;
       font: 600 11px/18px ui-monospace, Menlo, monospace; text-align: center;
@@ -91,7 +113,18 @@
       <span id="count" class="muted"></span>
     </div>
     <div id="lesson-title" class="lesson-title"></div>
-    <div id="lesson-body" class="body"></div>
+    <div class="ask">
+      <div class="avatar" aria-hidden="true">林</div>
+      <div class="bubble">
+        <div class="who" data-i18n="manager">林店长</div>
+        <div id="lesson-ask"></div>
+      </div>
+    </div>
+    <div class="point">
+      <div class="label" data-i18n="point">要点</div>
+      <div id="lesson-point"></div>
+      <div id="lesson-keys"></div>
+    </div>
 
     <div class="section" data-i18n="tasks">任务</div>
     <ul id="tasks" class="tasks"></ul>
@@ -102,17 +135,10 @@
     </div>
   </div>
 
-  <div class="card">
-    <div class="row spread">
-      <span id="hints-label" class="section" style="margin: 0;"></span>
-      <button id="hint-btn" class="link" type="button"></button>
-    </div>
-    <div id="hints" style="margin-top: 8px;"></div>
-    <div class="row" style="margin-top: 4px;">
-      <button id="answer-btn" class="link" type="button" data-i18n="showAnswer">显示答案</button>
-    </div>
-    <div id="answer" class="answer hidden" style="margin-top: 8px;"></div>
+  <div class="row" style="margin: -4px 0 12px;">
+    <button id="answer-btn" class="link" type="button" data-i18n="showAnswer">显示答案</button>
   </div>
+  <div id="answer" class="answer hidden" style="margin: -4px 0 12px;"></div>
 
   <div class="row spread">
     <button id="reset-btn" class="btn" type="button" data-i18n="reset">重置本课</button>
@@ -181,9 +207,17 @@
     function saveProgress() {
       try { if (window.craftStorage) window.craftStorage.set(FT.STORAGE_KEY, JSON.stringify(progress)) } catch (e) {}
     }
-    function lp() { return FT.lessonProgress(progress, lesson.id) }
 
     // ---- rendering -----------------------------------------------------
+    /** Lesson text: `backticks` become code, everything else stays text. */
+    function rich(text) {
+      var frag = document.createDocumentFragment()
+      text.split('`').forEach(function (part, i) {
+        if (part) frag.appendChild(i % 2 ? el('code', null, part) : document.createTextNode(part))
+      })
+      return frag
+    }
+
     function renderKeys(ids) {
       var box = el('div', 'keys')
       ids.forEach(function (id, n) {
@@ -220,26 +254,11 @@
       var done = chap.lessons.filter(function (l) { return FT.lessonProgress(progress, l.id).done }).length
       $('count').textContent = done + ' / ' + chap.lessons.length
       $('lesson-title').textContent = at.chapter + '.' + at.n + '  ' + L(lesson.title)
-      $('lesson-body').textContent = L(lesson.body)
-      renderHints()
+      $('lesson-ask').replaceChildren(rich(L(lesson.ask)))
+      $('lesson-point').replaceChildren(rich(L(lesson.point)))
+      $('lesson-keys').replaceChildren(lesson.keys && lesson.keys.length ? renderKeys(lesson.keys) : '')
       renderAnswer()
       renderToc()
-    }
-
-    function renderHints() {
-      var opened = Math.min(lp().hintsOpened, lesson.hints.length)
-      $('hints-label').textContent = T('hintsUsed', {k: opened, n: lesson.hints.length})
-      var box = $('hints')
-      box.innerHTML = ''
-      lesson.hints.slice(0, opened).forEach(function (h) {
-        var card = el('div', 'hint')
-        card.appendChild(el('div', null, L(h.text)))
-        if (h.keys && h.keys.length) card.appendChild(renderKeys(h.keys))
-        box.appendChild(card)
-      })
-      var more = opened < lesson.hints.length
-      show('hint-btn', more)
-      $('hint-btn').textContent = opened === 0 ? T('hint') : T('hintMore')
     }
 
     function renderAnswer() {
@@ -379,11 +398,6 @@
       $('toc-btn').addEventListener('click', function () {
         renderToc()
         show('toc', $('toc').classList.contains('hidden'))
-      })
-      $('hint-btn').addEventListener('click', function () {
-        progress = FT.updateLesson(progress, lesson.id, {hintsOpened: lp().hintsOpened + 1})
-        saveProgress()
-        renderHints()
       })
       $('answer-btn').addEventListener('click', function () {
         showAnswer = true

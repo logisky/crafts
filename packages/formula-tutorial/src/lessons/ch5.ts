@@ -91,11 +91,17 @@ export const ch5: Chapter = {
         {
             id: 'countif',
             title: {'zh-CN': '每个品类几单', en: 'Orders per category'},
-            body: {
+            ask: {
                 'zh-CN':
-                    'COUNTIF(区域, 条件) 数区域里有几个格子满足条件。条件可以直接引用一个格子：数品类列里等于 H2 的有几个。填满 I2:I5。',
-                en: 'COUNTIF(range, criterion) counts the cells in a range that meet a criterion, and the criterion can simply be a cell: count how many in the Category column equal H2. Fill I2:I5.',
+                    '这一季的 20 张订单都在左边。我想知道咖啡、茶饮、烘焙、甜点各卖了几单，好决定下季备货往哪边多放点。帮我把单数填在每个品类旁边。',
+                en: "This quarter's 20 orders are on the left. I'd like to know how many orders each category got (coffee, tea, bakery, dessert) so I can decide where to put more stock next quarter. Put the count next to each category.",
             },
+            point: {
+                'zh-CN':
+                    '`COUNTIF(区域, 条件)` 数区域里有几个格子满足条件，条件可以直接写成一个格子。写好一行再往下填充时，区域每行都一样，行号列号前都加 `$` 锁住；条件格子要跟着行走，不锁。',
+                en: '`COUNTIF(range, criterion)` counts the cells in a range that meet the criterion, and the criterion can simply be a cell. When you fill one row down, the range is the same for every row, so pin it with `$` on both column and row; the criterion cell should move with the row, so leave it.',
+            },
+            keys: ['cycleRef'],
             setup: [
                 ...orderTable(),
                 ...categoryLabels([CAT, {'zh-CN': '单数', en: 'Orders'}]),
@@ -123,22 +129,6 @@ export const ch5: Chapter = {
                     ],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '区域每一行都一样，要锁住；条件 H2 要跟着行走，不锁。',
-                        en: 'The range is the same for every row, so pin it; the criterion H2 should move with the row, so leave it.',
-                    },
-                    keys: ['cycleRef'],
-                },
-                {
-                    text: {
-                        'zh-CN': '=COUNTIF($D$2:$D$21,H2)，再向下填充。',
-                        en: '=COUNTIF($D$2:$D$21,H2), then fill down.',
-                    },
-                },
-            ],
             solution: fill('I2:I5', (r) => `=COUNTIF($D$2:$D$${LAST},H${r})`),
             recap: {
                 'zh-CN': '条件引用格子，换一个品类名，结果就跟着变。',
@@ -148,10 +138,15 @@ export const ch5: Chapter = {
         {
             id: 'sumif',
             title: {'zh-CN': '每个品类的销售额', en: 'Sales per category'},
-            body: {
+            ask: {
                 'zh-CN':
-                    'SUMIF(条件区域, 条件, 求和区域)：只加满足条件的那些行。AVERAGEIF 同理，求平均。算出每个品类的销售额（I 列）和平均每单（J 列）。',
-                en: "SUMIF(criteria range, criterion, sum range) adds up only the rows that meet the criterion; AVERAGEIF averages them the same way. Work out each category's sales (column I) and average order (column J).",
+                    '光知道单数还不够，我还想看每个品类一共卖了多少钱，以及平均一单多少钱。销售额填 I 列，平均每单填 J 列。',
+                en: "Order counts aren't enough: I also want each category's total sales, and what an order in it comes to on average. Sales in column I, average order in column J.",
+            },
+            point: {
+                'zh-CN':
+                    '`SUMIF(在哪找, 找什么, 加哪列)` 只把满足条件的行加起来；`AVERAGEIF` 参数一样，求的是平均。第三个参数别漏：不写的话，它会去加条件那一列，而那一列是文字。',
+                en: "`SUMIF(where to look, what to look for, what to add)` adds only the rows that meet the criterion; `AVERAGEIF` takes the same arguments and averages them. Don't drop the third one: without it, the function adds the criteria column, which is text.",
             },
             setup: [
                 ...orderTable(),
@@ -196,22 +191,6 @@ export const ch5: Chapter = {
                     uses: ['AVERAGEIF'],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '三个参数：在哪找（品类列）、找什么（H2）、加哪列（金额列）。',
-                        en: 'Three arguments: where to look (Category), what to look for (H2), what to add (Amount).',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN':
-                            '=SUMIF($D$2:$D$21,H2,$F$2:$F$21)、=AVERAGEIF($D$2:$D$21,H2,$F$2:$F$21)',
-                        en: '=SUMIF($D$2:$D$21,H2,$F$2:$F$21), =AVERAGEIF($D$2:$D$21,H2,$F$2:$F$21)',
-                    },
-                },
-            ],
             solution: {
                 ...fill(
                     'I2:I5',
@@ -230,11 +209,17 @@ export const ch5: Chapter = {
         {
             id: 'sumifs-2d',
             title: {'zh-CN': '品类 × 月份', en: 'Category × month'},
-            body: {
+            ask: {
                 'zh-CN':
-                    'SUMIFS(求和区域, 条件区域1, 条件1, 条件区域2, 条件2, …) 可以同时满足多个条件。做一张二维表：行是品类（H 列），列是月份（第 1 行），交叉处是销售额。用一个公式填满 I2:K5。',
-                en: 'SUMIFS(sum range, range1, criterion1, range2, criterion2, …) applies several criteria at once. Build a two-way table: categories down column H, months across row 1, sales where they cross. Fill I2:K5 with one formula.',
+                    '我想看看每个品类在 1、2、3 月各卖了多少钱，做成一张表：品类往下排，月份往右排，交叉的格子就是那个品类那个月的销售额。',
+                en: "I want to see what each category sold in January, February and March, as one table: categories down the side, months across the top, and each crossing cell holds that category's sales for that month.",
             },
+            point: {
+                'zh-CN':
+                    '`SUMIFS(求和区域, 条件区域1, 条件1, 条件区域2, 条件2, …)` 同时满足几个条件才加。一个公式填满整张表靠混合引用：来自某一列的条件锁列（`$A1` 式），往右复制不动；来自某一行的条件锁行（`A$1` 式），往下复制不动。选中整块，输入公式后一次填满。',
+                en: '`SUMIFS(sum range, range1, criterion1, range2, criterion2, …)` adds only rows that meet every criterion. One formula fills the whole table thanks to mixed references: a criterion that lives in a column pins the column (`$A1` style) so it stays put when copied right; one that lives in a row pins the row (`A$1` style) so it stays put when copied down. Select the whole block, type the formula, and fill it all at once.',
+            },
+            keys: ['cycleRef', 'fillSelection'],
             setup: [
                 ...orderTable(),
                 {cell: 'H1', value: CAT, header: true},
@@ -263,24 +248,6 @@ export const ch5: Chapter = {
                     uses: ['SUMIFS'],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '品类条件来自 H 列：往右复制时列不能动，写 $H2；月份条件来自第 1 行：往下复制时行不能动，写 I$1。',
-                        en: 'The category comes from column H, which must not move when copied right: $H2. The month comes from row 1, which must not move when copied down: I$1.',
-                    },
-                    keys: ['cycleRef'],
-                },
-                {
-                    text: {
-                        'zh-CN':
-                            '=SUMIFS($F$2:$F$21,$D$2:$D$21,$H2,$B$2:$B$21,I$1)，选中 I2:K5 一次填满。',
-                        en: '=SUMIFS($F$2:$F$21,$D$2:$D$21,$H2,$B$2:$B$21,I$1), entered into all of I2:K5 at once.',
-                    },
-                    keys: ['fillSelection'],
-                },
-            ],
             solution: fill(
                 'I2:K5',
                 (r, c) =>
@@ -297,10 +264,15 @@ export const ch5: Chapter = {
                 'zh-CN': '各品类最大一单',
                 en: 'Largest order per category',
             },
-            body: {
+            ask: {
                 'zh-CN':
-                    'MAXIFS(取最大的区域, 条件区域, 条件) 在满足条件的行里取最大值（MINIFS 取最小）。找出每个品类金额最大的一单。',
-                en: "MAXIFS(max range, criteria range, criterion) takes the largest value among the rows that qualify (MINIFS the smallest). Find each category's largest order.",
+                    '每个品类里，金额最大的那一单是多少？我想看看各品类大单能做到什么程度。填在品类旁边。',
+                en: 'In each category, how big was the largest single order? I want to see how large an order each category can bring in. Put it next to the category.',
+            },
+            point: {
+                'zh-CN':
+                    '`MAXIFS(取值区域, 条件区域, 条件)` 在满足条件的行里取最大值，`MINIFS` 取最小。注意参数顺序：和 `SUMIFS` 一样，要取值的区域放最前面，跟 `SUMIF` 正好相反。',
+                en: '`MAXIFS(value range, criteria range, criterion)` takes the largest value among the rows that qualify; `MINIFS` takes the smallest. Mind the order: as in `SUMIFS`, the range to take values from comes first, the opposite of `SUMIF`.',
             },
             setup: [
                 ...orderTable(),
@@ -319,21 +291,6 @@ export const ch5: Chapter = {
                     uses: ['MAXIFS'],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '注意参数顺序：和 SUMIFS 一样，要取值的区域在最前面。',
-                        en: 'Mind the order: as in SUMIFS, the range to take the value from comes first.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': '=MAXIFS($F$2:$F$21,$D$2:$D$21,H2)',
-                        en: '=MAXIFS($F$2:$F$21,$D$2:$D$21,H2)',
-                    },
-                },
-            ],
             solution: fill(
                 'I2:I5',
                 (r) => `=MAXIFS($F$2:$F$${LAST},$D$2:$D$${LAST},H${r})`
@@ -342,10 +299,15 @@ export const ch5: Chapter = {
         {
             id: 'criteria-in-cells',
             title: {'zh-CN': '条件写在格子里', en: 'Criteria from cells'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '条件可以拼出来：">="&I1 把格子里的数接在比较符后面。* 代表任意几个字：\"*\"&I4 就是「以 I4 结尾」。数出金额不低于门槛的单数（I2），和名字以 I4 结尾的单数（I5）。',
-                en: 'Criteria can be built: ">="&I1 joins the number in a cell onto the comparison. * stands for any characters, so "*"&I4 means "ends with I4". Count the orders at or above the threshold (I2) and the orders whose item ends in I4 (I5).',
+                    '两件事：一是金额不低于 I1 那个门槛的订单有几单，填 I2，门槛我以后可能会调；二是名字以「拿铁」结尾的订单有几单，拿铁和抹茶拿铁都算，填 I5。',
+                en: 'Two things. First, how many orders are at or above the threshold in I1? Put that in I2; I may change the threshold later. Second, how many orders are for something whose name ends in "latte" (plain lattes and matcha lattes both count)? Put that in I5.',
+            },
+            point: {
+                'zh-CN':
+                    '条件可以用 `&` 拼出来：`">="&格子` 会变成 `">=100"`；直接写 `">=I1"` 不行，引号里的 I1 只是两个字母。`*` 代表任意几个字，`"*"&格子` 就是「以它结尾」，不加 `*` 只数到名字一模一样的。',
+                en: 'A criterion can be built with `&`: `">="&cell` becomes `">=100"`. Writing `">=I1"` won\'t work: inside quotes, I1 is just two letters. `*` stands for any characters, so `"*"&cell` means "ends with it"; without the `*` only exact matches count.',
             },
             setup: [
                 ...orderTable(),
@@ -405,20 +367,6 @@ export const ch5: Chapter = {
                     ],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN': '& 把两段文字接成一段：">="&I1 就是 ">=100"。',
-                        en: '& joins two pieces of text: ">="&I1 becomes ">=100".',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': `=COUNTIF(F2:F${LAST},">="&I1)、=COUNTIF(C2:C${LAST},"*"&I4)`,
-                        en: `=COUNTIF(F2:F${LAST},">="&I1), =COUNTIF(C2:C${LAST},"*"&I4)`,
-                    },
-                },
-            ],
             solution: {
                 I2: `=COUNTIF(F2:F${LAST},">="&I1)`,
                 I5: `=COUNTIF(C2:C${LAST},"*"&I4)`,
@@ -431,10 +379,15 @@ export const ch5: Chapter = {
         {
             id: 'sumproduct',
             title: {'zh-CN': '加权平均', en: 'Weighted average'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '今天每杯平均卖多少钱？不能直接平均单价——卖得多的商品应该占更大的分量。SUMPRODUCT(区域1, 区域2) 把两列逐行相乘再相加，正好是总销售额。',
-                en: 'What did a cup sell for on average today? Averaging the prices is wrong: products that sold more should weigh more. SUMPRODUCT(range1, range2) multiplies two columns row by row and adds the results, which is exactly total sales.',
+                    '今天平均一杯卖了多少钱？我想拿它和上个月比一比。算在 F2。',
+                en: 'What did we get per cup on average today? I want to compare it with last month. Put it in F2.',
+            },
+            point: {
+                'zh-CN':
+                    '直接平均单价是错的：卖 4 份的蛋糕和卖 20 杯的拿铁就算得一样重了。要用总销售额 ÷ 总杯数。`SUMPRODUCT(区域1, 区域2)` 把两列逐行相乘再相加，一步得出总销售额，不用多做一列「单价 × 数量」。',
+                en: 'Averaging the prices is wrong: 4 cheesecakes would count as much as 20 lattes. You want total sales ÷ total cups. `SUMPRODUCT(range1, range2)` multiplies two columns row by row and adds the results, giving total sales in one step, with no helper column of price × quantity.',
             },
             setup: [
                 ...headerRow(1, [
@@ -480,20 +433,6 @@ export const ch5: Chapter = {
                             via: {F2: '=AVERAGE(B2:B9)'},
                         },
                     ],
-                },
-            ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN': '总销售额 ÷ 总杯数。',
-                        en: 'Total sales ÷ total cups.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': '=SUMPRODUCT(B2:B9,C2:C9)/SUM(C2:C9)',
-                        en: '=SUMPRODUCT(B2:B9,C2:C9)/SUM(C2:C9)',
-                    },
                 },
             ],
             solution: {F2: '=SUMPRODUCT(B2:B9,C2:C9)/SUM(C2:C9)'},

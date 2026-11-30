@@ -4,8 +4,6 @@
 
 export interface LessonProgress {
     done: boolean
-    /** How many hints were opened, the most ever. */
-    hintsOpened: number
     /** The answer was shown. */
     revealed: boolean
 }
@@ -34,7 +32,6 @@ export function parseProgress(raw: unknown): Progress {
             const l = v as Partial<LessonProgress>
             lessons[id] = {
                 done: !!l.done,
-                hintsOpened: Number(l.hintsOpened) || 0,
                 revealed: !!l.revealed,
             }
         }
@@ -49,7 +46,7 @@ export function parseProgress(raw: unknown): Progress {
 }
 
 export function lessonProgress(p: Progress, id: string): LessonProgress {
-    return p.lessons[id] ?? {done: false, hintsOpened: 0, revealed: false}
+    return p.lessons[id] ?? {done: false, revealed: false}
 }
 
 export function updateLesson(
@@ -64,7 +61,6 @@ export function updateLesson(
             ...p.lessons,
             [id]: {
                 done: cur.done || !!change.done,
-                hintsOpened: Math.max(cur.hintsOpened, change.hintsOpened ?? 0),
                 revealed: cur.revealed || !!change.revealed,
             },
         },

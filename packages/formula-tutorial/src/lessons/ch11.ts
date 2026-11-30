@@ -78,10 +78,15 @@ export const ch11: Chapter = {
         {
             id: 'two-key-lookup',
             title: {'zh-CN': '两个条件定位一行', en: 'Two keys, one row'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '排班表里每个人每个月一行。只按姓名找，会停在这个人的第一行。(A2:A13=F2)*(B2:B13=G2) 逐行算出「两个都对上」的 1 或 0，MATCH(1, 它, 0) 就找到了那一行。查出 H2:H5 的班次。',
-                en: "The roster has one row per person per month. Looking up by name alone stops at that person's first row. (A2:A13=F2)*(B2:B13=G2) gives 1 where both match and 0 elsewhere, so MATCH(1, that, 0) finds the row. Look up the shifts in H2:H5.",
+                    '大家每个月的班次都不一样。右边列了几个人和月份，帮我在 H 列查出他们那个月上的是什么班，我好排下个月的。',
+                en: "Everyone's shift changes from month to month. On the right are a few people and months; look up which shift each of them worked that month in column H, so I can plan next month.",
+            },
+            point: {
+                'zh-CN':
+                    '按两个条件找一行：`(列1=值1)*(列2=值2)` 逐行得到 1（都对上）或 0，相乘就是「并且」。`MATCH(1, 它, 0)` 找到那一行，再交给 `INDEX`。只按姓名找会停在这个人的第一个月。另一种做法是加辅助列，把两列拼成一个键，比如 `姓名&"|"&月份`，再按同样拼好的键去找。',
+                en: 'To find a row by two conditions, `(col1=val1)*(col2=val2)` gives 1 where both match and 0 elsewhere: multiplying means "and". `MATCH(1, that, 0)` finds the row; hand it to `INDEX`. Matching on the name alone stops at that person\'s first month. Alternatively, build a helper column that joins both into one key, like `name&"|"&month`, and match on a key joined the same way.',
             },
             setup: [
                 ...headerRow(1, [NAME, MONTH, {'zh-CN': '班次', en: 'Shift'}]),
@@ -130,21 +135,6 @@ export const ch11: Chapter = {
                     ],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '另一种做法：加一个辅助列 =A2&"|"&B2，再按 F2&"|"&G2 去 MATCH。两种都行。',
-                        en: 'Another way: a helper column =A2&"|"&B2, then MATCH on F2&"|"&G2. Either works.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': `=INDEX($C$2:$C$${ROSTER_LAST},MATCH(1,($A$2:$A$${ROSTER_LAST}=F2)*($B$2:$B$${ROSTER_LAST}=G2),0))`,
-                        en: `=INDEX($C$2:$C$${ROSTER_LAST},MATCH(1,($A$2:$A$${ROSTER_LAST}=F2)*($B$2:$B$${ROSTER_LAST}=G2),0))`,
-                    },
-                },
-            ],
             solution: fill(
                 'H2:H5',
                 (r) =>
@@ -159,10 +149,15 @@ export const ch11: Chapter = {
         {
             id: 'latest-date',
             title: {'zh-CN': '最近一次', en: 'The most recent'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '每个商品最近一次是哪天卖出的？日期是数字，最近的就是最大的：MAXIFS(日期列, 商品列, 商品)。再用 L1 的「今天」减去它，算出隔了几天。',
-                en: 'When did each product last sell? Dates are numbers, so the latest is the largest: MAXIFS(date column, item column, item). Then subtract it from "today" in L1 to see how many days ago that was.',
+                    '有几样东西我感觉好久没人买了。帮我查出它们最后一次卖出是哪天，填在 I 列，再在 J 列算出离今天（L1）隔了几天，好决定要不要下架。',
+                en: "A few items feel like nobody's bought them in ages. Find the last day each one sold, in column I, and in column J how many days ago that was from today (L1), so I can decide whether to drop them.",
+            },
+            point: {
+                'zh-CN':
+                    '日期就是数字，最近的一天就是最大的那个，不用查找：`MAXIFS(日期列, 条件列, 条件)`。只用 `MAX` 得到的是全部订单里最新的一天。「第一次」就换成 `MINIFS`；两个日期相减就是相隔的天数。',
+                en: 'Dates are numbers, so the most recent is the largest; no lookup needed: `MAXIFS(date_range, criteria_range, criteria)`. Plain `MAX` gives the latest order of all. For the first time, use `MINIFS`; subtracting two dates gives the days between.',
             },
             setup: [
                 ...orderTable(),
@@ -218,20 +213,6 @@ export const ch11: Chapter = {
                     formula: true,
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN': '「最早一次」就换成 MINIFS。',
-                        en: 'For the first time it sold, use MINIFS instead.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': `=MAXIFS($A$2:$A$${LAST},$C$2:$C$${LAST},H2)、=$L$1-I2`,
-                        en: `=MAXIFS($A$2:$A$${LAST},$C$2:$C$${LAST},H2), =$L$1-I2`,
-                    },
-                },
-            ],
             solution: {
                 ...fill(
                     'I2:I5',
@@ -248,10 +229,15 @@ export const ch11: Chapter = {
         {
             id: 'offset-last-n',
             title: {'zh-CN': '最近 N 单', en: 'The last N orders'},
-            body: {
+            ask: {
                 'zh-CN':
-                    'OFFSET(起点, 下移几行, 右移几列, 高, 宽) 现场算出一块区域。区域随数据变化：最近 N 单就是从 B1 往下移「单数 − N + 1」行、高 N 行。E1 是 N，算出最近 N 单的合计（E2）和平均（E3）。改 E1 试试。',
-                en: 'OFFSET(start, rows down, columns right, height, width) builds a range on the fly, so it can follow the data: the last N orders sit (count − N + 1) rows below B1, N rows tall. E1 holds N; work out the total (E2) and average (E3) of the last N orders. Then try changing E1.',
+                    '我想看看最近几单的情况：几单由 E1 决定，帮我在 E2 算合计、E3 算平均。新订单会一直往下加，E1 我也会改，结果得自己跟上。',
+                en: "I want to keep an eye on the most recent orders: E1 says how many. Put their total in E2 and their average in E3. New orders keep landing at the bottom and I'll change E1, so the results need to keep up on their own.",
+            },
+            point: {
+                'zh-CN':
+                    '`OFFSET(起点, 下移行数, 右移列数, 高, 宽)` 现场算出一块区域，可以直接交给 `SUM`、`AVERAGE`。从表头往下移「数据行数 − N + 1」行、高 N 行，就是最后 N 行；少了那个 +1 会差一行。拿不准时先把下移的行数单独算出来看看。',
+                en: "`OFFSET(start, rows, cols, height, width)` builds a range on the fly that you can pass to `SUM` or `AVERAGE`. From the header, move down (row count − N + 1) rows, N rows tall, to get the last N rows; forget the +1 and you're off by one. If unsure, work out the row offset on its own first.",
             },
             setup: [
                 ...headerRow(1, [{'zh-CN': '日期', en: 'Date'}, T.amount]),
@@ -300,21 +286,6 @@ export const ch11: Chapter = {
                     uses: ['OFFSET'],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '先单独算下移几行：=COUNT(B2:B21)-E1+1，看看是不是落在倒数第 5 单。',
-                        en: 'Work out the offset on its own first: =COUNT(B2:B21)-E1+1, and check it lands on the 5th from last.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': `=SUM(OFFSET(B1,COUNT(B2:B${LAST})-E1+1,0,E1,1))`,
-                        en: `=SUM(OFFSET(B1,COUNT(B2:B${LAST})-E1+1,0,E1,1))`,
-                    },
-                },
-            ],
             solution: {
                 E2: `=SUM(OFFSET(B1,COUNT(B2:B${LAST})-E1+1,0,E1,1))`,
                 E3: `=AVERAGE(OFFSET(B1,COUNT(B2:B${LAST})-E1+1,0,E1,1))`,
@@ -328,10 +299,15 @@ export const ch11: Chapter = {
         {
             id: 'choose-scenario',
             title: {'zh-CN': '切换情景', en: 'Switching scenarios'},
-            body: {
+            ask: {
                 'zh-CN':
-                    'CHOOSE(第几个, 选项1, 选项2, …) 按序号挑一个。E1 写着选中的情景名，用 MATCH 把名字变成序号，再交给 CHOOSE 选出增长率（E2），然后算出明年的销售额预测（E4）。',
-                en: "CHOOSE(which, option1, option2, …) picks by number. E1 names the chosen scenario: MATCH turns the name into a number, CHOOSE picks its growth rate (E2), and from that work out next year's forecast (E4).",
+                    '做明年预算，我准备了三种增长假设。E1 写的是这次用哪一种，帮我在 E2 取出它的增长率，再在 E4 算出明年的销售额。以后我只改 E1，整张表就该跟着换。',
+                en: "For next year's budget I've drawn up three growth assumptions. E1 says which one we're using: put its growth rate in E2 and next year's sales in E4. From then on I only want to change E1 and have the sheet follow.",
+            },
+            point: {
+                'zh-CN':
+                    '`CHOOSE(序号, 选项1, 选项2, …)` 按序号挑一个，选项可以是格子也可以是公式。名字变序号用 `MATCH(名字, 名字列, 0)`，得到 1、2 或 3。把「用哪套假设」做成一个格子，换情景只要改一处。',
+                en: '`CHOOSE(index, option1, option2, …)` picks by number; options can be cells or formulas. Turn a name into that number with `MATCH(name, names, 0)`, which gives 1, 2 or 3. Making "which assumptions" a single cell means switching scenario is one edit.',
             },
             setup: [
                 ...headerRow(1, [
@@ -369,22 +345,6 @@ export const ch11: Chapter = {
                     formula: true,
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            'MATCH(E1,A2:A4,0) 得到 1、2 或 3。选项可以是格子，也可以是公式。',
-                        en: 'MATCH(E1,A2:A4,0) gives 1, 2 or 3. The options can be cells, or formulas.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN':
-                            '=CHOOSE(MATCH(E1,A2:A4,0),B2,B3,B4)、=E3*(1+E2)',
-                        en: '=CHOOSE(MATCH(E1,A2:A4,0),B2,B3,B4), =E3*(1+E2)',
-                    },
-                },
-            ],
             solution: {
                 E2: '=CHOOSE(MATCH(E1,A2:A4,0),B2,B3,B4)',
                 E4: '=E3*(1+E2)',
@@ -398,10 +358,15 @@ export const ch11: Chapter = {
         {
             id: 'partial-match',
             title: {'zh-CN': '只记得名字的一部分', en: 'Part of a name'},
-            body: {
+            ask: {
                 'zh-CN':
-                    'MATCH 的查找值可以带通配符：\"*\"&G2&\"*\" 表示「名字里含有 G2」。按关键词查出单价，填满 H2:H4。',
-                en: 'MATCH accepts wildcards: "*"&G2&"*" means "a name containing G2". Look up the price by keyword and fill H2:H4.',
+                    '客人点单常常只说半个名字，「抹茶那个」「来块蛋糕」。G 列是我记下的关键词，帮我在 H 列查出对应商品的单价。',
+                en: 'Customers often order by half a name: "the matcha one", "a slice of cake". Column G has the keywords I jotted down; look up each one\'s price in column H.',
+            },
+            point: {
+                'zh-CN':
+                    '精确匹配时查找值可以带通配符：`"*"&关键词&"*"` 表示「名字里含有这个词」，`*` 代表任意几个字。只在 `MATCH` 第三个参数是 0 时有效，不分大小写；直接拿关键词去找会得到 `#N/A`。',
+                en: 'With exact matching, the lookup value can carry wildcards: `"*"&keyword&"*"` means "a name containing the keyword", where `*` stands for any characters. It works only when `MATCH`\'s third argument is 0, and ignores case; the bare keyword gives `#N/A`.',
             },
             setup: [
                 ...productTable(),
@@ -437,22 +402,6 @@ export const ch11: Chapter = {
                             ),
                         },
                     ],
-                },
-            ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '通配符只在 MATCH 第三个参数是 0 时才起作用，大小写不区分。',
-                        en: "Wildcards only work when MATCH's third argument is 0, and case is ignored.",
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN':
-                            '=INDEX($D$2:$D$9,MATCH("*"&G2&"*",$B$2:$B$9,0))',
-                        en: '=INDEX($D$2:$D$9,MATCH("*"&G2&"*",$B$2:$B$9,0))',
-                    },
                 },
             ],
             solution: fill(

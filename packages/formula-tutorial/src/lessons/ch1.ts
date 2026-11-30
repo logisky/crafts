@@ -35,10 +35,15 @@ export const ch1: Chapter = {
         {
             id: 'first-formula',
             title: {'zh-CN': '单价 × 数量', en: 'Price × quantity'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '公式以 = 开头。它引用的是格子，不是格子里的数，所以数据一变，结果跟着变。在 D2 写一个公式，算出美式的金额：单价 × 数量。乘号是 *。',
-                en: 'A formula starts with =. It refers to cells, not to the numbers in them, so when the data changes the result follows. In D2, write a formula for the Americano amount: price × quantity. The multiplication sign is *.',
+                    '美式今天卖了 12 杯，一杯 18 块。帮我在 D2 算出美式的销售额。别直接写结果——明天销量一改，这格就该跟着变。',
+                en: "We sold 12 Americanos today at 18 each. Work out the Americano takings in D2. Don't just type the result: when tomorrow's count changes, this cell should follow.",
+            },
+            point: {
+                'zh-CN':
+                    '公式以 `=` 开头，写的是格子地址而不是数字，所以数据一变结果就跟着变。乘号是 `*`，除号是 `/`。输入 `=` 之后直接点格子，比手敲地址更不容易错。',
+                en: "A formula starts with `=` and names cells, not numbers, so the result follows the data. Multiply is `*`, divide is `/`. After typing `=`, click the cells instead of typing addresses; it's harder to get wrong.",
             },
             setup: productTable(),
             colWidths: {A: 14},
@@ -50,16 +55,6 @@ export const ch1: Chapter = {
                     formula: true,
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '输入 = 之后直接点 B2，再输入 *，再点 C2，按 Enter。点格子比敲地址更不容易错。',
-                        en: 'Type =, click B2, type *, click C2, press Enter. Clicking is harder to get wrong than typing addresses.',
-                    },
-                },
-                {text: {'zh-CN': '=B2*C2', en: '=B2*C2'}},
-            ],
             solution: {D2: '=B2*C2'},
             recap: {
                 'zh-CN': '改一下 C2 试试：D2 会自己更新。',
@@ -69,11 +64,17 @@ export const ch1: Chapter = {
         {
             id: 'parentheses',
             title: {'zh-CN': '先加后乘', en: 'Add first, then multiply'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '会员订单是商品金额加运费，再整体打九折。公式和数学一样，先乘除后加减；要先算的部分用括号括起来。算出 D2:D4。',
-                en: 'A member order is the goods plus delivery, all of it at 10% off (× 0.9). Formulas follow the usual order: multiply and divide before adding, unless parentheses say otherwise. Work out D2:D4.',
+                    '会员下单：商品金额加上运费，整单打九折。帮我把这三单折后要收多少钱算在 D 列。',
+                en: 'Member orders: goods plus delivery, and the whole lot is 10% off (× 0.9). Work out what each of these three orders pays, in column D.',
             },
+            point: {
+                'zh-CN':
+                    '公式和数学一样，先乘除、后加减。要先算的部分用括号括起来：`(a+b)*0.9` 和 `a+b*0.9` 是两回事。拿不准就加括号，多余的括号不会出错。',
+                en: 'Formulas follow the usual order: multiply and divide before add and subtract. Put what must go first in parentheses: `(a+b)*0.9` is not `a+b*0.9`. When unsure, add them; extra parentheses never hurt.',
+            },
+            keys: ['fillDown'],
             setup: [
                 ...headerRow(1, [
                     {'zh-CN': '订单', en: 'Order'},
@@ -108,16 +109,6 @@ export const ch1: Chapter = {
                     ],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN': '写好 D2，选中 D2:D4，向下填充。',
-                        en: 'Write D2, select D2:D4 and fill down.',
-                    },
-                    keys: ['fillDown'],
-                },
-                {text: {'zh-CN': '=(B2+C2)*0.9', en: '=(B2+C2)*0.9'}},
-            ],
             solution: fill('D2:D4', (r) => `=(B${r}+C${r})*0.9`),
             recap: {
                 'zh-CN': '拿不准谁先算，就加括号。多余的括号不会出错。',
@@ -127,11 +118,17 @@ export const ch1: Chapter = {
         {
             id: 'fill-down',
             title: {'zh-CN': '整列金额', en: 'A whole column'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '一个公式写好，就能复制给整列。复制时，公式里的 B2、C2 会跟着行变成 B3、C3……这叫相对引用。算出 D2:D9 的全部金额。',
-                en: 'Write a formula once and copy it down the column. As it moves, B2 and C2 in it become B3 and C3, and so on; these are relative references. Fill in every amount in D2:D9.',
+                    '每样东西今天各卖了多少钱？D 列全部填上。现在才八行，以后几百行可不能一格一格敲。',
+                en: "How much did each item take today? Fill in all of column D. It's eight rows now; with hundreds you won't want to type them one by one.",
             },
+            point: {
+                'zh-CN':
+                    '一个公式写好，往下填充就能管住一整列：公式里的 `B2`、`C2` 会自动变成 `B3`、`C3`……这叫相对引用。写好第一格再选中整列向下填充；或者先选中整列、输入公式，用第二个键一次填满。',
+                en: 'Write one formula and fill it down the column: its `B2` and `C2` become `B3` and `C3`, and so on. These are relative references. Write the first cell, select the column and fill down; or select the column first, type the formula, and confirm with the second key to fill it all at once.',
+            },
+            keys: ['fillDown', 'fillSelection'],
             setup: productTable(),
             colWidths: {A: 14},
             targets: [
@@ -140,29 +137,6 @@ export const ch1: Chapter = {
                     label: {'zh-CN': '金额', en: 'Amounts'},
                     expect: amountsExpect,
                     formula: true,
-                },
-            ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN': '写好 D2，再选中 D2:D9，向下填充。',
-                        en: 'Write D2, then select D2:D9 and fill down.',
-                    },
-                    keys: ['fillDown'],
-                },
-                {
-                    text: {
-                        'zh-CN':
-                            '或者先选中 D2:D9，输入公式，用下面的键确认，整个选区一次填满。',
-                        en: 'Or select D2:D9 first, type the formula, and confirm with this to fill the whole selection at once.',
-                    },
-                    keys: ['fillSelection'],
-                },
-                {
-                    text: {
-                        'zh-CN': '也可以拖动 D2 右下角的小方块。',
-                        en: "You can also drag the small square at D2's bottom-right corner.",
-                    },
                 },
             ],
             solution: fill('D2:D9', (r) => `=B${r}*C${r}`),
@@ -174,11 +148,17 @@ export const ch1: Chapter = {
         {
             id: 'find-constant',
             title: {'zh-CN': '找出写死的数', en: 'Find the typed-in number'},
-            body: {
+            ask: {
                 'zh-CN':
-                    'D 列看起来都是算出来的，其实有一格是手敲的数字——数量改过之后，它没有跟着变。找到它，改成公式。',
-                en: 'Column D looks calculated, but one cell holds a typed-in number, and it went stale when the quantity changed. Find it and turn it into a formula.',
+                    '今天的金额加起来跟收银机对不上。我怀疑有人在 D 列哪一格直接敲了个数，后来销量改了它没跟着变。帮我把那一格找出来，改回公式。',
+                en: "Today's amounts don't add up to the till. I think someone typed a number straight into column D, and it didn't follow when the count changed. Find that cell and make it a formula again.",
             },
+            point: {
+                'zh-CN':
+                    '看起来对的值，不一定是算出来的。用下面的键让表格显示公式而不是结果，手敲的数一眼就能认出来；再按一次切回来。',
+                en: "A value that looks right isn't necessarily calculated. This key shows formulas instead of results, so a typed-in number stands out at once; press it again to switch back.",
+            },
+            keys: ['toggleFormulas'],
             setup: [
                 ...productTable(),
                 ...Object.entries(
@@ -196,22 +176,6 @@ export const ch1: Chapter = {
                     expect: amountsExpect,
                     formula: true,
                     quiet: true,
-                },
-            ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '让表格显示公式而不是结果，一眼就能看出哪一格不是公式。再按一次切回来。',
-                        en: 'Show formulas instead of results and the odd one out is plain to see. Press it again to switch back.',
-                    },
-                    keys: ['toggleFormulas'],
-                },
-                {
-                    text: {
-                        'zh-CN': `是 D${STALE_ROW}。`,
-                        en: `It is D${STALE_ROW}.`,
-                    },
                 },
             ],
             solution: {[`D${STALE_ROW}`]: `=B${STALE_ROW}*C${STALE_ROW}`},

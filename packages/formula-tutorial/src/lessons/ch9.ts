@@ -102,10 +102,15 @@ export const ch9: Chapter = {
         {
             id: 'dashboard',
             title: {'zh-CN': '月度看板', en: 'A sales dashboard'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '把学过的串起来：订单表只有编号和数量。先按编号从右边的商品表查出单价（D 列），算出金额（E 列），再在 M 列做四个汇总。用什么方法都行。',
-                en: 'Everything at once: the order book has only IDs and quantities. Look up each price from the product table on the right (column D), work out the amounts (column E), then fill the four summaries in column M. Any method will do.',
+                    '月底了，订单表里只记了编号和数量。帮我按右边的商品表补上单价（D 列）和金额（E 列），再在 M 列填好四个数：总销售额、100 元以上的有几单、第二大的一单、平均每单多少。我要拿去跟老板汇报。',
+                en: "It's month end, and the order book only has IDs and quantities. Using the product table on the right, fill in each price (column D) and amount (column E), then the four figures in column M: total sales, how many orders were 100 or more, the second-largest order, and the average order. I'm reporting these to the owner.",
+            },
+            point: {
+                'zh-CN':
+                    '大多数报表就是三步：查找、计算、汇总。单价用 `VLOOKUP` 或 `INDEX`/`MATCH` 都行，金额和单价必须是公式。汇总分别用 `SUM`、`COUNTIF`、`LARGE`、`AVERAGE`；`LARGE(区域, k)` 是第 k 大的值。',
+                en: 'Most reports are three steps: look up, calculate, summarise. Prices can come from `VLOOKUP` or `INDEX`/`MATCH`; prices and amounts must be formulas. The summaries use `SUM`, `COUNTIF`, `LARGE` and `AVERAGE`; `LARGE(range, k)` is the k-th largest value.',
             },
             setup: dashboardSetup(),
             colWidths: {A: 13, I: 13, L: 17},
@@ -152,21 +157,6 @@ export const ch9: Chapter = {
                     uses: ['AVERAGE'],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '单价：=VLOOKUP(B2,$H$2:$J$9,3,FALSE) 或 INDEX/MATCH。LARGE(区域, 2) 是第二大的值。',
-                        en: 'Price: =VLOOKUP(B2,$H$2:$J$9,3,FALSE), or INDEX/MATCH. LARGE(range, 2) is the second largest value.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': `=C2*D2；=SUM(E2:E${LAST})、=COUNTIF(E2:E${LAST},">=${BIG}")、=LARGE(E2:E${LAST},2)、=AVERAGE(E2:E${LAST})`,
-                        en: `=C2*D2; =SUM(E2:E${LAST}), =COUNTIF(E2:E${LAST},">=${BIG}"), =LARGE(E2:E${LAST},2), =AVERAGE(E2:E${LAST})`,
-                    },
-                },
-            ],
             solution: {
                 ...fill(
                     `D2:D${LAST}`,
@@ -186,11 +176,17 @@ export const ch9: Chapter = {
         {
             id: 'find-bugs',
             title: {'zh-CN': '找 bug', en: 'Bug hunt'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '这张表看着没问题，其实藏着 5 处错误：写死的数、引用错了行、少算了一行、该锁没锁、以文本存的数字。全部改好之后，四项检查都会通过。',
-                en: 'This sheet looks fine but hides five mistakes: a typed-in number, a reference to the wrong row, a total that misses a row, a reference that should be pinned, and a number stored as text. Fix them all and the four checks pass.',
+                    '这张订单表是新来的店员做的，看着挺像样，可合计和单数都跟收银机对不上。我数了数，一共 5 处毛病。帮我一处一处找出来改好。',
+                en: "Our new hire made this order sheet. It looks tidy, but the total and the order count don't match the till. I count five problems; please track them down and fix them.",
             },
+            point: {
+                'zh-CN':
+                    '表格 bug 多半是这五种：写死的数、引用错了行、合计少算了一行、该锁没锁、以文本存的数字（靠左对齐，不参与计数）。先切换成显示公式，一列一列扫：哪格不是公式、哪格跟邻居长得不一样。',
+                en: "Most spreadsheet bugs are one of five: a typed-in number, a reference to the wrong row, a total that misses a row, a reference that should be pinned, and a number stored as text (it sits on the left and isn't counted). Show formulas and scan each column for the cell that isn't a formula or doesn't look like its neighbours.",
+            },
+            keys: ['toggleFormulas'],
             setup: bugSetup(),
             start: 'A1',
             colWidths: {A: 13, G: 10},
@@ -220,29 +216,6 @@ export const ch9: Chapter = {
                     label: {'zh-CN': '订单数', en: 'Orders'},
                     expect: {number: LINES.length},
                     uses: ['COUNT'],
-                },
-            ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '先显示公式，看看哪一格不是公式、哪一格引用的行不对。',
-                        en: 'Show formulas first: look for the cell that is not a formula and the one that reads the wrong row.',
-                    },
-                    keys: ['toggleFormulas'],
-                },
-                {
-                    text: {
-                        'zh-CN':
-                            '订单数少了一个？找那个靠左对齐的数量，重新输入。合计的区域到第几行？',
-                        en: "One order short? Find the quantity that sits on the left and type it again. How far down does the total's range go?",
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': `D${BUG_STALE}、D${BUG_WRONG_ROW}、C${BUG_TEXT_QTY}、H2、E${BUG_SHARE}。`,
-                        en: `D${BUG_STALE}, D${BUG_WRONG_ROW}, C${BUG_TEXT_QTY}, H2, E${BUG_SHARE}.`,
-                    },
                 },
             ],
             solution: {

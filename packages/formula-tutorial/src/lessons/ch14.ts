@@ -139,10 +139,15 @@ export const ch14: Chapter = {
         {
             id: 'monthly-report',
             title: {'zh-CN': '季度月报', en: 'A quarterly report'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '从订单流水做一张月报：每个月的单数（I 列）、销售额（J 列）、平均每单（K 列）、环比增长（L3:L4）、占全季度的比例（M 列）。前两列用条件统计，后面三列用前面的结果算。',
-                en: "Build a monthly report from the order book: each month's orders (column I), sales (J), average order (K), month-on-month growth (L3:L4), and share of the quarter (M). The first two are conditional totals; the rest are calculated from them.",
+                    '一季度结束了，我要给老板交一张月报。帮我从订单流水里做出来：每个月的单数（I 列）、销售额（J 列）、平均每单多少钱（K 列）、比上个月涨了多少（L3:L4），以及每个月占整个季度的比例（M 列）。',
+                en: "The first quarter is over and the owner wants a monthly report. Build it from the order book: each month's number of orders (column I), sales (J), average order (K), growth on the month before (L3:L4), and each month's share of the quarter (M).",
+            },
+            point: {
+                'zh-CN':
+                    '单数和销售额用月份列做条件：`COUNTIFS(条件区域, 条件)`、`SUMIFS(求和区域, 条件区域, 条件)`。其余三列都从这两列算，不再回头翻流水：平均 = 销售额 ÷ 单数，环比 = 本月 ÷ 上月 − 1，占比的分母是季度合计，要用 `$` 锁住，不然向下填充时会跟着滑。',
+                en: "Orders and sales take the month column as their condition: `COUNTIFS(criteria_range, criteria)` and `SUMIFS(sum_range, criteria_range, criteria)`. The other three come from those two, with no second trip into the raw data: average = sales ÷ orders, growth = this month ÷ last month − 1, and the share divides by the quarter total, pinned with `$` so it doesn't slide as you fill down.",
             },
             setup: [
                 ...orderTable(),
@@ -241,21 +246,6 @@ export const ch14: Chapter = {
                     ],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '月份列（B）已经有了，条件写 $B$2:$B$21,H2 就行。平均 = 销售额 ÷ 单数。',
-                        en: 'There is already a month column (B), so the condition is $B$2:$B$21,H2. Average = sales ÷ orders.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': `=COUNTIFS($B$2:$B$${LAST},H2)、=SUMIFS($F$2:$F$${LAST},$B$2:$B$${LAST},H2)、=J2/I2、=J3/J2-1、=J2/SUM($J$2:$J$4)`,
-                        en: `=COUNTIFS($B$2:$B$${LAST},H2), =SUMIFS($F$2:$F$${LAST},$B$2:$B$${LAST},H2), =J2/I2, =J3/J2-1, =J2/SUM($J$2:$J$4)`,
-                    },
-                },
-            ],
             solution: {
                 ...fill('I2:I4', (r) => `=COUNTIFS($B$2:$B$${LAST},H${r})`),
                 ...fill(
@@ -275,9 +265,15 @@ export const ch14: Chapter = {
         {
             id: 'commission',
             title: {'zh-CN': '算提成', en: 'Working out pay'},
-            body: {
-                'zh-CN': `按 K:L 的阶梯查出提成比例（D 列）；提成 = 销售额 × 比例，但最多 ${CAP}（E 列）；达标再奖 ${BONUS}（F 列）；G 列是两者之和；I2 是全店要发的总额。`,
-                en: `Look up each rate from the tiers in K:L (column D); commission is sales × rate, capped at ${CAP} (column E); hitting target adds a ${BONUS} bonus (column F); column G is the two together; I2 is what the shop pays in all.`,
+            ask: {
+                'zh-CN':
+                    '这个月要发提成了。帮我按 K:L 的阶梯给每个人定比例（D 列）；提成是销售额乘比例，但每人最多 600（E 列）；达到目标的再奖 300（F 列）；G 列是每人一共拿多少，I2 是全店一共要发多少。',
+                en: "Commission is due this month. Set each person's rate from the tiers in K:L (column D); commission is sales times rate, but no more than 600 each (column E); anyone who hit target gets a 300 bonus (column F); column G is each person's total, and I2 is what the shop pays out in all.",
+            },
+            point: {
+                'zh-CN':
+                    '阶梯表按门槛从小到大排好，`VLOOKUP(值, 表, 列号, TRUE)` 近似匹配会落在「不超过它的最大门槛」那一档。「最多 600」不需要 IF：`MIN(算出的提成, 600)` 取两者中小的那个；「至少」就用 MAX。',
+                en: 'With the tiers sorted by threshold, `VLOOKUP(value, table, col, TRUE)` does an approximate match and lands on the largest threshold not above the value. "No more than 600" needs no IF: `MIN(calculated, 600)` takes the smaller of the two; "at least" is MAX.',
             },
             setup: [
                 ...headerRow(1, [
@@ -366,20 +362,6 @@ export const ch14: Chapter = {
                     uses: ['SUM'],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN': '「最多 600」= 取 B2*D2 和 600 里较小的那个。',
-                        en: '"At most 600" means the smaller of B2*D2 and 600.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': `=VLOOKUP(B2,$K$2:$L$5,2,TRUE)、=MIN(B2*D2,${CAP})、=IF(B2>=C2,${BONUS},0)、=E2+F2、=SUM(G2:G${N + 1})`,
-                        en: `=VLOOKUP(B2,$K$2:$L$5,2,TRUE), =MIN(B2*D2,${CAP}), =IF(B2>=C2,${BONUS},0), =E2+F2, =SUM(G2:G${N + 1})`,
-                    },
-                },
-            ],
             solution: {
                 ...fill(
                     `D2:D${N + 1}`,
@@ -399,11 +381,17 @@ export const ch14: Chapter = {
         {
             id: 'find-bugs-2',
             title: {'zh-CN': '找 bug（进阶）', en: 'Bug hunt, harder'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '这张表有 6 处错误，其中一处被 IFERROR 藏起来了：它把查不到的单价悄悄变成了 0。其余的：写死的数、引用错行、汇总区域没锁、合计少一行、占比除错了格子。全部修好后，所有检查都会通过。',
-                en: 'This sheet has six mistakes, and IFERROR is hiding one of them: it quietly turns a failed price lookup into 0. The others: a typed-in number, a reference to the wrong row, category totals that were never pinned, a grand total missing a row, and a share divided by the wrong cell. Fix them all and every check passes.',
+                    '上回那张表修好了，这张是夜班交上来的，数字看着都挺像样，但我知道里面有 6 处错，其中一处还被藏得很好。帮我一个个找出来修好，修完以后所有检查都会通过。',
+                en: "Last time's sheet is fixed; this one came from the night shift. The numbers all look plausible, but I know there are six mistakes in it, and one is well hidden. Find them and fix them; once they're all fixed, every check passes.",
             },
+            point: {
+                'zh-CN':
+                    '`IFERROR(…, 0)` 会把查不到的单价悄悄变成 0，所以先找「看起来正常其实不对」的：单价是 0、品类是「?」的行。再显示公式逐格看：写死的数、引用错行、填充时没锁住而滑走的区域、少算一行的合计、除错了格子的占比。',
+                en: '`IFERROR(…, 0)` quietly turns a failed price lookup into 0, so start with what looks fine but isn\'t: a price of 0, a category of "?". Then show the formulas and read cell by cell: a typed-in number, a wrong-row reference, ranges that slid because they weren\'t pinned, a total one row short, a share divided by the wrong cell.',
+            },
+            keys: ['toggleFormulas'],
             setup: bugSetup(),
             start: 'A1',
             colWidths: {H: 11, K: 8, L: 10},
@@ -442,29 +430,6 @@ export const ch14: Chapter = {
                     expect: lineAmount.map((a) => ({number: a / lineTotal})),
                     formula: true,
                     quiet: true,
-                },
-            ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '先找「看起来正常其实不对」的：单价是 0 的那行、品类是「?」的那行。IFERROR 只该用来接住预料之中的错误。',
-                        en: 'Start with what looks fine but is not: the row with a price of 0, the row whose category is "?". IFERROR should only catch errors you expect.',
-                    },
-                    keys: ['toggleFormulas'],
-                },
-                {
-                    text: {
-                        'zh-CN':
-                            '汇总区域：I2 是对的，I3:I5 的区域跟着往下滑了。合计到第几行？',
-                        en: 'The category totals: I2 is right, and I3:I5 slid down. How far does the grand total reach?',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': `A${BUG_SPACE}、E${BUG_STALE}、E${BUG_ROW}、I3:I5、I6、F${BUG_SHARE}。`,
-                        en: `A${BUG_SPACE}, E${BUG_STALE}, E${BUG_ROW}, I3:I5, I6, F${BUG_SHARE}.`,
-                    },
                 },
             ],
             solution: {

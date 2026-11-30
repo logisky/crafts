@@ -56,10 +56,15 @@ export const ch12: Chapter = {
         {
             id: 'int-mod',
             title: {'zh-CN': '几小时几分', en: 'Hours and minutes'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '把工作的分钟数拆成小时和分钟。INT 向下取整，得到整小时；MOD(被除数, 除数) 是除完剩下的余数，就是零头的分钟。填满 B、C 两列。',
-                en: 'Split minutes worked into hours and minutes. INT rounds down to a whole number, giving the full hours; MOD(number, divisor) is what is left over after dividing, the spare minutes. Fill columns B and C.',
+                    '考勤机只记了每人干了多少分钟。发工资要写成几小时几分，帮我把整小时填在 B 列、剩下的分钟填在 C 列。',
+                en: 'The time clock only records minutes worked. Payroll wants hours and minutes, so put the full hours in column B and the minutes left over in column C.',
+            },
+            point: {
+                'zh-CN':
+                    '`INT` 向下取整，拿到整的部分；`MOD(被除数, 除数)` 是除完剩下的余数，就是零头。整小时不能四舍五入：`ROUND` 会把 59 分钟算成 1 小时。零头也可以用「总分钟 − 小时×60」算。',
+                en: "`INT` rounds down to the whole part; `MOD(number, divisor)` is what's left after dividing, the remainder. Full hours mustn't round to nearest: `ROUND` turns 59 minutes into an hour. The remainder can also be total minutes − hours × 60.",
             },
             setup: [
                 ...headerRow(1, [
@@ -99,20 +104,6 @@ export const ch12: Chapter = {
                     uses: ['MOD'],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN': '另一种算分钟的办法：A2 − B2*60。',
-                        en: 'Another way to get the minutes: A2 − B2*60.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': '=INT(A2/60)、=MOD(A2,60)',
-                        en: '=INT(A2/60), =MOD(A2,60)',
-                    },
-                },
-            ],
             solution: {
                 ...fill('B2:B6', (r) => `=INT(A${r}/60)`),
                 ...fill('C2:C6', (r) => `=MOD(A${r},60)`),
@@ -125,9 +116,15 @@ export const ch12: Chapter = {
         {
             id: 'round-to-step',
             title: {'zh-CN': '按箱、按档取整', en: 'Rounding to a step'},
-            body: {
-                'zh-CN': `杯子 ${BOX} 个一箱，只能整箱订：需要 14 个就得订 3 箱。C 列算出要订几箱。另外，单价上调 7% 后要按 0.5 元一档取整：MROUND(数, 0.5) 取最近的一档，填在 F 列。`,
-                en: `Cups come ${BOX} to a box and only full boxes can be ordered: 14 cups means 3 boxes. Work out the boxes in column C. Separately, prices go up 7% and are then rounded to the nearest 0.5: MROUND(number, 0.5) does that; fill column F.`,
+            ask: {
+                'zh-CN':
+                    '两件事。杯子 6 个一箱，只能整箱订：需要 14 个就得订 3 箱，帮我在 C 列算出每样要订几箱。另外价格要涨 7%，涨完按 5 毛一档取个好收的整数，新价填在 F 列。',
+                en: "Two things. Cups come 6 to a box and we can only order whole boxes: 14 cups means 3 boxes. Work out the boxes for each item in column C. Also, prices go up 7%, then get rounded to the nearest 0.5 so they're easy to charge; new prices go in column F.",
+            },
+            point: {
+                'zh-CN':
+                    '先想清楚往哪个方向取：订货要往上，`ROUNDUP(x, 0)` 向上取整，四舍五入会少订。取到某个步长的倍数：`CEILING(数, 步长)` 往上，`FLOOR` 往下，`MROUND(数, 步长)` 取最近。',
+                en: 'Decide the direction first: orders round up, `ROUNDUP(x, 0)`, since rounding to nearest orders too few. To round to a multiple of a step: `CEILING(number, step)` up, `FLOOR` down, `MROUND(number, step)` to the nearest.',
             },
             setup: [
                 ...headerRow(1, [
@@ -186,21 +183,6 @@ export const ch12: Chapter = {
                     uses: ['MROUND'],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            'CEILING(数, 步长) 向上取到步长的倍数，FLOOR 向下，MROUND 取最近。',
-                        en: 'CEILING(number, step) rounds up to a multiple of the step, FLOOR down, MROUND to the nearest.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': `=ROUNDUP(B2/${BOX},0)、=MROUND(E2*${MARKUP},0.5)`,
-                        en: `=ROUNDUP(B2/${BOX},0), =MROUND(E2*${MARKUP},0.5)`,
-                    },
-                },
-            ],
             solution: {
                 ...fill('C2:C6', (r) => `=ROUNDUP(B${r}/${BOX},0)`),
                 ...fill('F2:F6', (r) => `=MROUND(E${r}*${MARKUP},0.5)`),
@@ -214,10 +196,15 @@ export const ch12: Chapter = {
         {
             id: 'growth-rates',
             title: {'zh-CN': '增长率', en: 'Growth rates'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '环比增长 = 本月 ÷ 上月 − 1，基数是上个月。C3:C7 算出每月环比。E2 算出半年里平均每月增长多少：(6 月 ÷ 1 月)^(1/5) − 1，因为中间有 5 次增长。',
-                en: 'Month-on-month growth is this month ÷ last month − 1; last month is the base. Work it out in C3:C7. In E2, find the average monthly growth over the half year: (Jun ÷ Jan)^(1/5) − 1, since there are 5 steps in between.',
+                    '上半年生意一直在涨。帮我在 C 列算出每个月比上个月涨了多少，再在 E2 算出这半年平均每月涨多少，我要拿去和房东谈续租。',
+                en: "Business grew all through the first half. In column C, work out how much each month grew on the one before; in E2, the average monthly growth over the half year. I'm taking it to the landlord for the lease talk.",
+            },
+            point: {
+                'zh-CN':
+                    '环比 = 本月 ÷ 上月 − 1，基数是上个月。增长是一层层乘上去的，所以多期的平均要开方：`(期末/期初)^(1/次数) − 1`，次数是中间增长了几回（6 个月是 5 回）。`^` 是乘方，`x^(1/5)` 就是开 5 次方；把每月增长率直接平均会高估。',
+                en: 'Month-on-month growth = this month ÷ last month − 1; last month is the base. Growth compounds, so the average over several periods takes a root: `(end/start)^(1/steps) − 1`, where steps is how many times it grew (5 across 6 months). `^` is power, so `x^(1/5)` is the fifth root; a plain average of the monthly rates overstates it.',
             },
             setup: [
                 ...headerRow(1, [
@@ -288,20 +275,6 @@ export const ch12: Chapter = {
                     ],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN': '^ 是乘方：x^(1/5) 就是开 5 次方。',
-                        en: '^ raises to a power: x^(1/5) is the fifth root.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': '=B3/B2-1、=(B7/B2)^(1/5)-1',
-                        en: '=B3/B2-1, =(B7/B2)^(1/5)-1',
-                    },
-                },
-            ],
             solution: {
                 ...fill('C3:C7', (r) => `=B${r}/B${r - 1}-1`),
                 E2: '=(B7/B2)^(1/5)-1',
@@ -315,10 +288,15 @@ export const ch12: Chapter = {
         {
             id: 'loan-payment',
             title: {'zh-CN': '贷款月供', en: 'Loan payments'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '店里贷款买一台咖啡机。PMT(每期利率, 期数, 本金) 算出每期还多少（本金写成负数，结果就是正的）。贷款按月还：年利率要除以 12，年数要乘以 12。算出月供（B5）和总利息（B6）。',
-                en: 'The shop borrows for an espresso machine. PMT(rate per period, periods, principal) gives each payment (enter the principal as negative to get a positive result). Payments are monthly: divide the annual rate by 12 and multiply the years by 12. Work out the monthly payment (B5) and total interest (B6).',
+                    '店里想贷款买台新咖啡机，本金、年利率、年数都在上面。按月还的话，每个月要还多少？填在 B5。再在 B6 算出这几年一共多付了多少利息。',
+                en: "We're thinking of borrowing for a new espresso machine; the amount, annual rate and years are above. If we pay monthly, how much is each payment? Put it in B5, and in B6 how much interest we'd pay in total.",
+            },
+            point: {
+                'zh-CN':
+                    '`PMT(每期利率, 期数, 本金)` 算出每期还多少，本金写成负数结果就是正的。利率和期数单位要一致：按月还，就把年利率 ÷ 12、年数 × 12，否则算出来的是每年还多少。总利息 = 每期还款 × 期数 − 本金。',
+                en: '`PMT(rate_per_period, periods, principal)` gives each payment; enter the principal as negative to get a positive result. Keep rate and periods in the same unit: for monthly payments, annual rate ÷ 12 and years × 12, or you get a yearly payment. Total interest = payment × number of payments − principal.',
             },
             setup: [
                 {cell: 'A1', value: {'zh-CN': '本金', en: 'Principal'}},
@@ -366,20 +344,6 @@ export const ch12: Chapter = {
                     formula: true,
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN': '总利息 = 每月还的 × 期数 − 本金。',
-                        en: 'Total interest = payment × number of payments − principal.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': '=PMT(B2/12,B3*12,-B1)、=B5*B3*12-B1',
-                        en: '=PMT(B2/12,B3*12,-B1), =B5*B3*12-B1',
-                    },
-                },
-            ],
             solution: {B5: '=PMT(B2/12,B3*12,-B1)', B6: '=B5*B3*12-B1'},
             recap: {
                 'zh-CN': '利率和期数的单位要一致：按月还就都按月算。',
@@ -389,10 +353,15 @@ export const ch12: Chapter = {
         {
             id: 'npv-irr',
             title: {'zh-CN': '开分店值不值', en: 'Is a new branch worth it?'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '开分店先投入 5 万，之后 5 年每年有回报。将来的钱不如现在的钱值钱：NPV(折现率, 第1年…第5年) 把将来的回报折成今天的钱，再加上第 0 年的投入，就是净现值（E2）。IRR(全部现金流) 是让净现值正好为 0 的收益率（E3）。',
-                en: 'A branch costs 50,000 up front and pays back each year for five years. Money later is worth less than money now: NPV(rate, year1…year5) discounts the future returns to today; add the year-0 outlay to get the net present value (E2). IRR(all the cash flows) is the return at which that value is exactly 0 (E3).',
+                    '我在考虑开家分店：先投 5 万，之后 5 年每年有回报。按 E1 的折现率，这笔投资折成今天的钱净赚多少？填在 E2。再在 E3 算出它的内部收益率，看看值不值。',
+                en: "I'm weighing a second branch: 50,000 up front, then returns each year for five years. At the discount rate in E1, what's it worth in today's money, net? Put that in E2, and its internal rate of return in E3, so I can see whether it pays.",
+            },
+            point: {
+                'zh-CN':
+                    '将来的钱不如现在值钱。`NPV(折现率, 第1年…第N年)` 把将来的现金流折成今天的钱，但它把第一个值当成第 1 年，所以第 0 年的投入要放在 `NPV` 外面加。`IRR(全部现金流)` 从第 0 年开始全放进去，算出让净现值正好为 0 的收益率。',
+                en: 'Money later is worth less than money now. `NPV(rate, year1…yearN)` discounts future flows to today, but it treats its first value as year 1, so add the year-0 outlay outside `NPV`. `IRR(all_flows)` takes every flow from year 0 and gives the rate at which the net present value is exactly 0.',
             },
             setup: [
                 ...headerRow(1, [
@@ -436,21 +405,6 @@ export const ch12: Chapter = {
                     uses: ['IRR'],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            'NPV 只放第 1–5 年（B3:B7），第 0 年（B2）在外面加。IRR 要包含全部，从 B2 开始。',
-                        en: 'NPV takes only years 1–5 (B3:B7); add year 0 (B2) outside. IRR takes them all, from B2.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': '=NPV(E1,B3:B7)+B2、=IRR(B2:B7)',
-                        en: '=NPV(E1,B3:B7)+B2, =IRR(B2:B7)',
-                    },
-                },
-            ],
             solution: {E2: '=NPV(E1,B3:B7)+B2', E3: '=IRR(B2:B7)'},
             recap: {
                 'zh-CN':
@@ -461,10 +415,15 @@ export const ch12: Chapter = {
         {
             id: 'float-compare',
             title: {'zh-CN': '0.1 + 0.2 ≠ 0.3？', en: '0.1 + 0.2 ≠ 0.3?'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '计算机用二进制存小数，0.1 + 0.2 实际是 0.30000000000000004。所以「小计 = 发票金额」会得到 FALSE，即使两边看起来一样。比较金额前先 ROUND 到分。在 E3 判断两者是否一致。',
-                en: 'Computers store decimals in binary, so 0.1 + 0.2 is really 0.30000000000000004, and "subtotal = invoice" comes out FALSE even when both look the same. Round money to cents before comparing. In E3, check whether the two agree.',
+                    '对账时，小计和发票金额看着一模一样，表格却说对不上。帮我在 E3 判断这两个数到底一不一致。',
+                en: "Reconciling, the subtotal and the invoice look identical, yet the sheet says they don't match. In E3, check whether the two really agree.",
+            },
+            point: {
+                'zh-CN':
+                    '计算机用二进制存小数，`0.1+0.2` 实际是 `0.30000000000000004`，直接用 `=` 比较会得到 FALSE。比较金额前先把两边都 `ROUND(x, 2)` 到分。比较本身就会给出 TRUE / FALSE，不需要 `IF`。',
+                en: 'Computers store decimals in binary, so `0.1+0.2` is really `0.30000000000000004` and a direct `=` comparison says FALSE. Before comparing money, `ROUND(x, 2)` both sides to cents. A comparison already gives TRUE or FALSE; no `IF` needed.',
             },
             setup: [
                 ...headerRow(1, [{'zh-CN': '明细', en: 'Line'}]),
@@ -500,20 +459,6 @@ export const ch12: Chapter = {
                             via: {E3: '=E1=E2'},
                         },
                     ],
-                },
-            ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN': '比较的结果本身就是 TRUE / FALSE，不需要 IF。',
-                        en: 'A comparison already gives TRUE or FALSE; no IF needed.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': '=ROUND(E1,2)=ROUND(E2,2)',
-                        en: '=ROUND(E1,2)=ROUND(E2,2)',
-                    },
                 },
             ],
             solution: {E3: '=ROUND(E1,2)=ROUND(E2,2)'},

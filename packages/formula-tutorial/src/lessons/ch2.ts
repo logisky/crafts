@@ -69,11 +69,17 @@ export const ch2: Chapter = {
         {
             id: 'sum',
             title: {'zh-CN': '总销售额', en: 'Total sales'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '函数是起好名字的公式：SUM(区域) 把一片格子加起来。区域写成「左上:右下」，比如 D2:D11。在 H2 算出今天的总销售额。',
-                en: "A function is a formula with a name. SUM(range) adds up a block of cells, and a range is written top-left:bottom-right, like D2:D11. In H2, work out today's total sales.",
+                    '今天一共走了十单。帮我在 H2 算出今天的总销售额，晚上关店我要拿它跟收银机对账。',
+                en: "We had ten orders today. Work out today's total sales in H2; I'll check it against the till when we close tonight.",
             },
+            point: {
+                'zh-CN':
+                    '函数是起好名字的公式。`SUM(区域)` 把一片格子加起来，区域写成「左上:右下」，如 `A1:A20`。输入 `SUM(` 后用鼠标拖选区域最稳；下面的键会自动猜一个区域，但数据离得远时多半猜不准，记得看一眼首尾行。',
+                en: "A function is a formula with a name. `SUM(range)` adds up a block of cells, and a range is written top-left:bottom-right, like `A1:A20`. After typing `SUM(`, drag over the range with the mouse. This key guesses a range for you, but when the data isn't next to the cell the guess is usually off, so check the first and last rows.",
+            },
+            keys: ['autoSum'],
             setup: orderSheet([{'zh-CN': '总销售额', en: 'Total sales'}]),
             colWidths: WIDTHS,
             targets: [
@@ -94,24 +100,6 @@ export const ch2: Chapter = {
                     ],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '选中 H2 按下面的键，会自动猜一个求和区域——看看它猜得对不对。这里数据不在旁边，多半要自己改。',
-                        en: 'Select H2 and press this to have a range guessed for you; check the guess. The data is not next to H2, so you will probably fix it by hand.',
-                    },
-                    keys: ['autoSum'],
-                },
-                {
-                    text: {
-                        'zh-CN':
-                            '输入 =SUM( 之后，用鼠标拖选 D2:D11，再补上 )。',
-                        en: 'Type =SUM( and drag over D2:D11 with the mouse, then close the ).',
-                    },
-                },
-                {text: {'zh-CN': `=SUM(D2:D${LAST})`, en: `=SUM(D2:D${LAST})`}},
-            ],
             solution: {H2: `=SUM(D2:D${LAST})`},
             recap: {
                 'zh-CN': 'SUM 加一片区域，比 =D2+D3+… 短，也不会漏。',
@@ -124,10 +112,15 @@ export const ch2: Chapter = {
                 'zh-CN': '平均、最高、最低',
                 en: 'Average, highest, lowest',
             },
-            body: {
+            ask: {
                 'zh-CN':
-                    'SUM 的几个兄弟：AVERAGE 求平均，MAX 取最大，MIN 取最小，用法一模一样。算出 H2:H4。',
-                en: 'SUM has siblings that work the same way: AVERAGE, MAX and MIN. Fill in H2:H4.',
+                    '我想知道今天平均一单多少钱，最大的一单和最小的一单各是多少，填在 H2 到 H4。下周订货要参考。',
+                en: "I'd like to know what an order averaged today, and how big the largest and smallest orders were, in H2 to H4. I'll use them to plan next week's stock.",
+            },
+            point: {
+                'zh-CN':
+                    'SUM 有一族兄弟，用法一模一样，只换函数名：`AVERAGE(区域)` 求平均，`MAX(区域)` 取最大，`MIN(区域)` 取最小。',
+                en: "SUM has a family that's called exactly the same way, with only the name changed: `AVERAGE(range)` for the mean, `MAX(range)` for the largest, `MIN(range)` for the smallest.",
             },
             setup: orderSheet([
                 {'zh-CN': '平均每单', en: 'Average order'},
@@ -155,20 +148,6 @@ export const ch2: Chapter = {
                     uses: ['MIN'],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN': '三个公式只差函数名，区域都是 D2:D11。',
-                        en: 'The three formulas differ only in the function name; the range is D2:D11 each time.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': `=AVERAGE(D2:D${LAST})、=MAX(D2:D${LAST})、=MIN(D2:D${LAST})`,
-                        en: `=AVERAGE(D2:D${LAST}), =MAX(D2:D${LAST}), =MIN(D2:D${LAST})`,
-                    },
-                },
-            ],
             solution: {
                 H2: `=AVERAGE(D2:D${LAST})`,
                 H3: `=MAX(D2:D${LAST})`,
@@ -182,10 +161,15 @@ export const ch2: Chapter = {
         {
             id: 'count',
             title: {'zh-CN': '数一数', en: 'Counting'},
-            body: {
+            ask: {
                 'zh-CN':
-                    'COUNT 数有几个数字，COUNTA 数有几个非空的格子（文字也算）。数一数今天有几单，几单写了备注。',
-                en: "COUNT counts the numbers in a range; COUNTA counts the cells that are not empty, text included. Count today's orders, and the orders that carry a note.",
+                    '帮我数数今天一共几单，放 H2；再数数有几单写了备注，放 H3。备注多了，说明吧台得多留个心。',
+                en: 'Count how many orders we had today, in H2, and how many came with a note, in H3. Lots of notes means the bar needs to pay closer attention.',
+            },
+            point: {
+                'zh-CN':
+                    '`COUNT(区域)` 只数数字，`COUNTA(区域)` 数所有非空的格子，文字也算。备注是文字，用 COUNT 去数只会得到 0。',
+                en: "`COUNT(range)` counts only numbers; `COUNTA(range)` counts every cell that isn't empty, text included. Notes are text, so COUNT on them gives 0.",
             },
             setup: orderSheet([
                 {'zh-CN': '订单数', en: 'Orders'},
@@ -217,21 +201,6 @@ export const ch2: Chapter = {
                     ],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '订单数数金额列（数字），备注数备注列（文字）。',
-                        en: 'Count orders in the Amount column (numbers) and notes in the Note column (text).',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': `=COUNT(D2:D${LAST})、=COUNTA(E2:E${LAST})`,
-                        en: `=COUNT(D2:D${LAST}), =COUNTA(E2:E${LAST})`,
-                    },
-                },
-            ],
             solution: {
                 H2: `=COUNT(D2:D${LAST})`,
                 H3: `=COUNTA(E2:E${LAST})`,
@@ -244,11 +213,17 @@ export const ch2: Chapter = {
         {
             id: 'round',
             title: {'zh-CN': '保留小数', en: 'Rounding'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '打折算出来的金额小数太多。ROUND(数, 位数) 四舍五入到指定位数；ROUNDUP 总是往上进。B 列保留两位小数，C 列向上取整到元。',
-                en: 'The discounted amounts have too many decimals. ROUND(number, digits) rounds to that many decimals; ROUNDUP always rounds away from zero. Round column B to two decimals, and round column C up to whole units.',
+                    '打完折的金额小数一长串，没法收钱。帮我在 B 列保留两位小数；C 列向上取整到元，零头不抹，宁可多收一块。',
+                en: "The discounted amounts trail on with decimals; we can't charge that. In column B keep two decimals, and in column C round up to whole units: we never round a price down.",
             },
+            point: {
+                'zh-CN':
+                    '`ROUND(数, 位数)` 四舍五入到指定位数，2 是两位小数，0 是整数。`ROUNDUP(数, 位数)` 不管尾数多小都往上进，所以 47.256 用 ROUND 取整是 47，用 ROUNDUP 是 48。',
+                en: '`ROUND(number, digits)` rounds to that many decimals: 2 for two, 0 for a whole number. `ROUNDUP(number, digits)` goes up however small the remainder, so 47.256 rounds to 47 but rounds up to 48.',
+            },
+            keys: ['fillDown'],
             setup: [
                 ...headerRow(1, [
                     {'zh-CN': '折后金额', en: 'Discounted'},
@@ -297,21 +272,6 @@ export const ch2: Chapter = {
                             via: fill('C2:C6', (r) => `=ROUND(A${r},0)`),
                         },
                     ],
-                },
-            ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN': '写好第一行，再向下填充。',
-                        en: 'Write the first row, then fill down.',
-                    },
-                    keys: ['fillDown'],
-                },
-                {
-                    text: {
-                        'zh-CN': '=ROUND(A2,2)、=ROUNDUP(A2,0)',
-                        en: '=ROUND(A2,2), =ROUNDUP(A2,0)',
-                    },
                 },
             ],
             solution: {

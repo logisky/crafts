@@ -88,10 +88,15 @@ export const ch6: Chapter = {
         {
             id: 'join-text',
             title: {'zh-CN': '拼接', en: 'Joining text'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '& 把两段文字接起来。在 C 列拼出「姓名-工号」，比如 林晓-E012。TEXTJOIN(分隔符, 是否跳过空格, 区域) 能一次把整列接起来：在 D2 用「、」把所有人的名字连成一串。',
-                en: '& joins two pieces of text. In column C build "Name-ID", such as Lin Xiao-E012. TEXTJOIN(separator, skip blanks, range) joins a whole column at once: in D2, list everyone\'s name separated by ", ".',
+                    '要给大家做新工牌。C 列帮我写成「姓名-工号」，比如 林晓-E012；另外在 D2 把所有人的名字连成一串，用「、」隔开，我要贴到排班群里。',
+                en: 'We\'re making new name badges. In column C, write each person as "Name-ID", like Lin Xiao-E012. Also, in D2, put everyone\'s names in one line separated by ", "; I\'ll paste it into the rota chat.',
+            },
+            point: {
+                'zh-CN':
+                    '`&` 把两段文字接成一段；中间的连字符也是文字，要加引号，写成 `格子&"-"&格子`。整列一次接起来用 `TEXTJOIN(分隔符, 是否跳过空格, 区域)`，第二个参数写 `TRUE` 就会跳过空格子。',
+                en: '`&` joins two pieces of text; the hyphen between them is text too, so quote it: `cell&"-"&cell`. To join a whole column at once, use `TEXTJOIN(separator, skip blanks, range)`; `TRUE` as the second argument skips empty cells.',
             },
             setup: [
                 ...headerRow(1, [
@@ -125,20 +130,6 @@ export const ch6: Chapter = {
                     uses: ['TEXTJOIN'],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN': '中间的连字符也是文字，要加引号：A2&"-"&B2。',
-                        en: 'The hyphen is text too, so quote it: A2&"-"&B2.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': `=TEXTJOIN("、",TRUE,A2:A${LAST})`,
-                        en: `=TEXTJOIN(", ",TRUE,A2:A${LAST})`,
-                    },
-                },
-            ],
             solution: {
                 ...fill(`C2:C${LAST}`, (r) => `=A${r}&"-"&B${r}`),
                 D2: `=TEXTJOIN("、",TRUE,A2:A${LAST})`,
@@ -151,10 +142,15 @@ export const ch6: Chapter = {
         {
             id: 'left-mid',
             title: {'zh-CN': '从编号里取一段', en: 'Taking part of a code'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '订单号的格式是「年份-月日-流水号」。LEFT(文本, 个数) 从左边取几个字；MID(文本, 起点, 个数) 从中间某一位开始取。在 B 列取出年份，C 列取出月日（4 位）。',
-                en: 'Order numbers read year-monthday-sequence. LEFT(text, n) takes n characters from the left; MID(text, start, n) takes n starting at a position. Put the year in column B and the four-digit month-day in column C.',
+                    '订单号是「年份-月日-流水号」这样编的。我想按年份和日子分开统计，帮我把年份取到 B 列，四位的月日取到 C 列。',
+                en: 'Order numbers are made up as year-monthday-sequence. I want to sort them by year and by day, so put the year in column B and the four-digit month-day in column C.',
+            },
+            point: {
+                'zh-CN':
+                    '`LEFT(文本, 个数)` 从左边取几个字，`MID(文本, 起点, 个数)` 从第几位开始取。格式固定的编码，按位置就能拆开，关键是数准：分隔的「-」本身也占一位，起点别差一。',
+                en: '`LEFT(text, n)` takes n characters from the left; `MID(text, start, n)` takes n starting at a position. A code with a fixed layout comes apart by position; the trick is counting right: each "-" takes up a position too, so watch for an off-by-one start.',
             },
             setup: [
                 ...headerRow(1, [
@@ -193,20 +189,6 @@ export const ch6: Chapter = {
                     ],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN': '数一数：2026 是第 1–4 位，「-」是第 5 位。',
-                        en: 'Count it out: 2026 is characters 1–4 and "-" is 5.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': '=LEFT(A2,4)、=MID(A2,6,4)',
-                        en: '=LEFT(A2,4), =MID(A2,6,4)',
-                    },
-                },
-            ],
             solution: {
                 ...fill('B2:B6', (r) => `=LEFT(A${r},4)`),
                 ...fill('C2:C6', (r) => `=MID(A${r},6,4)`),
@@ -219,10 +201,15 @@ export const ch6: Chapter = {
         {
             id: 'find-split',
             title: {'zh-CN': '按分隔符拆开', en: 'Splitting at a separator'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '地址写成「省-市」，但省名有长有短，不能固定取 2 个字。FIND(要找的, 文本) 返回它在第几位。用 FIND 找到「-」，把省（B 列）和市（C 列）拆开。',
-                en: 'Places are written "Province-City", but provinces differ in length, so a fixed count cannot work. FIND(what, text) returns the position where it appears. Use FIND to locate the "-" and split the province (column B) from the city (column C).',
+                    '客户地址都写成「省-市」。我想按省、按市分别看送货量，帮我把省拆到 B 列，市拆到 C 列。',
+                en: 'Customer places are written "Province-City". I want to look at deliveries by province and by city, so split the province into column B and the city into column C.',
+            },
+            point: {
+                'zh-CN':
+                    '省名有长有短，固定取几个字会把「黑龙江」「内蒙古」切错。先用 `FIND(要找的, 文本)` 找到「-」在第几位：它之前用 `LEFT` 取 `位置-1` 个字，它之后用 `MID` 从 `位置+1` 开始取，个数给大一点（如 `99`）就能取到底。',
+                en: 'Provinces vary in length, so a fixed character count cuts the longer ones wrong. First `FIND(what, text)` the position of the "-": take `position-1` characters with `LEFT` for what comes before it, and `MID` from `position+1` for what comes after, asking for plenty (say `99`) to reach the end.',
             },
             setup: [
                 ...headerRow(1, [
@@ -266,22 +253,6 @@ export const ch6: Chapter = {
                     uses: ['FIND'],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '省是「-」之前的部分：LEFT(A2, FIND("-",A2)-1)。',
-                        en: 'The province is everything before the "-": LEFT(A2, FIND("-",A2)-1).',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN':
-                            '市从「-」后一位开始，取得够多就行：MID(A2, FIND("-",A2)+1, 99)。',
-                        en: 'The city starts one past the "-"; ask for plenty: MID(A2, FIND("-",A2)+1, 99).',
-                    },
-                },
-            ],
             solution: {
                 ...fill('B2:B7', (r) => `=LEFT(A${r},FIND("-",A${r})-1)`),
                 ...fill('C2:C7', (r) => `=MID(A${r},FIND("-",A${r})+1,99)`),
@@ -294,11 +265,17 @@ export const ch6: Chapter = {
         {
             id: 'clean-text',
             title: {'zh-CN': '清洗数据', en: 'Cleaning up'},
-            body: {
+            ask: {
                 'zh-CN':
-                    '报名表交上来的数据很乱。TRIM 去掉多余的空格，PROPER 把每个词首字母大写，SUBSTITUTE(文本, 旧, 新) 把一段文字换成另一段。B 列整理姓名，D 列去掉手机号里的「-」。',
-                en: 'The sign-up sheet came back messy. TRIM removes extra spaces, PROPER capitalises each word, and SUBSTITUTE(text, old, new) swaps one piece of text for another. Tidy the names in column B and strip the "-" from the phone numbers in column D.',
+                    '报名表交回来乱七八糟：名字里多了空格，大小写也不统一，手机号还带着「-」。帮我在 B 列整理出干净的姓名（像 Lin Xiao 这样），D 列是去掉「-」的手机号。',
+                en: 'The sign-up sheets came back a mess: extra spaces in the names, capitals all over the place, and dashes in the phone numbers. Put tidy names in column B (like Lin Xiao) and the phone numbers without dashes in column D.',
             },
+            point: {
+                'zh-CN':
+                    '`TRIM` 去掉多余空格，`PROPER` 把每个词首字母大写，函数可以套着用：`PROPER(TRIM(文本))`。`SUBSTITUTE(文本, 旧, 新)` 把一段换成另一段，新的写空文本 `""` 就等于删掉。用公式清洗，原始数据还在；只清洗一次的话，也可以用查找替换直接改原数据。',
+                en: '`TRIM` removes extra spaces and `PROPER` capitalises each word, and functions nest: `PROPER(TRIM(text))`. `SUBSTITUTE(text, old, new)` swaps one piece for another; replacing with empty text `""` deletes it. Formulas keep the original data; for a one-off clean-up, Find & Replace on the data itself works too.',
+            },
+            keys: ['replace'],
             setup: [
                 ...headerRow(1, [
                     {'zh-CN': '原始姓名', en: 'Name as typed'},
@@ -329,22 +306,6 @@ export const ch6: Chapter = {
                     uses: ['SUBSTITUTE'],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN': '函数可以套着用：PROPER(TRIM(A2))。',
-                        en: 'Functions nest: PROPER(TRIM(A2)).',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN':
-                            '=SUBSTITUTE(C2,"-","")：新的是空文本，就等于删掉。只清洗一次的话，直接用查找替换改原数据也行。',
-                        en: '=SUBSTITUTE(C2,"-",""): replacing with empty text deletes it. For a one-off clean-up, Find & Replace on the data itself works too.',
-                    },
-                    keys: ['replace'],
-                },
-            ],
             solution: {
                 ...fill('B2:B6', (r) => `=PROPER(TRIM(A${r}))`),
                 ...fill('D2:D6', (r) => `=SUBSTITUTE(C${r},"-","")`),
@@ -357,11 +318,17 @@ export const ch6: Chapter = {
         {
             id: 'text-numbers',
             title: {'zh-CN': '看着是数字', en: 'Numbers that are text'},
-            body: {
+            ask: {
                 'zh-CN':
-                    'B 列有几个金额是以文本存的（靠左对齐的那几个）。SUM 会悄悄跳过文本，合计就少了。VALUE 把文本转成数字：先在 C 列转换，再在 E2 求合计。',
-                en: 'A few amounts in column B are stored as text (the left-aligned ones). SUM quietly skips text, so the total comes out short. VALUE turns text into a number: convert in column C, then total in E2.',
+                    '今天各商品的销售额加起来，比收银机少了一截。我发现 B 列有几个金额是靠左对齐的，好像是被当成文字录进去了。帮我在 C 列把它们都变成真正的数字，再在 E2 算出合计。',
+                en: "Today's item takings add up to less than the till says. A few amounts in column B sit on the left, as if they were typed in as text. Turn them all into real numbers in column C, then total them in E2.",
             },
+            point: {
+                'zh-CN':
+                    '`SUM` 会悄悄跳过文本，所以存成文字的「数字」不会报错，只会让合计变少。`VALUE(文本)` 把文本转成数字，用在本来就是数字的格子上也没问题，整列向下填充即可；合计要加转换后的那一列。',
+                en: '`SUM` quietly skips text, so a "number" stored as text raises no error; it just makes the total short. `VALUE(text)` turns text into a number and is harmless on cells that already hold numbers, so fill it down the whole column, and total the converted column.',
+            },
+            keys: ['fillDown'],
             setup: [
                 ...headerRow(1, [
                     T.item,
@@ -408,17 +375,6 @@ export const ch6: Chapter = {
                     ],
                 },
             ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN':
-                            '=VALUE(B2) 向下填充；对本来就是数字的格子也没问题。',
-                        en: '=VALUE(B2), filled down; it is harmless on cells that are already numbers.',
-                    },
-                    keys: ['fillDown'],
-                },
-                {text: {'zh-CN': '=SUM(C2:C9)', en: '=SUM(C2:C9)'}},
-            ],
             solution: {
                 ...fill('C2:C9', (r) => `=VALUE(B${r})`),
                 E2: '=SUM(C2:C9)',
@@ -434,10 +390,15 @@ export const ch6: Chapter = {
                 'zh-CN': '提取手机号（加分）',
                 en: 'Pulling out phone numbers (bonus)',
             },
-            body: {
+            ask: {
                 'zh-CN':
-                    '备注里夹着手机号，位置不固定。REGEXEXTRACT(文本, 规则) 按规则取出匹配的部分。规则 "[0-9]{11}" 的意思是「连续 11 个数字」。在 B 列取出号码。',
-                en: 'Phone numbers sit somewhere inside the notes. REGEXEXTRACT(text, pattern) pulls out the part that matches a pattern; "[0-9]{11}" means "eleven digits in a row". Put the numbers in column B.',
+                    '外送单的备注里夹着客人的手机号，有的在前面，有的在中间。帮我把号码单独取出来放到 B 列，骑手打电话方便。',
+                en: "The delivery notes have the customer's phone number buried in them, sometimes at the start, sometimes in the middle. Pull the numbers out into column B so the riders can call easily.",
+            },
+            point: {
+                'zh-CN':
+                    '位置不固定、但样子固定的内容，用 `REGEXEXTRACT(文本, 规则)` 按规则取出来。规则里 `[0-9]` 是任意一个数字，`{11}` 是重复 11 次，合起来 `"[0-9]{11}"` 就是「连续 11 个数字」。',
+                en: 'Content with a fixed shape but no fixed place comes out with `REGEXEXTRACT(text, pattern)`. In a pattern, `[0-9]` is any one digit and `{11}` repeats it eleven times, so `"[0-9]{11}"` means "eleven digits in a row".',
             },
             setup: [
                 ...headerRow(1, [
@@ -456,20 +417,6 @@ export const ch6: Chapter = {
                     label: {'zh-CN': '手机号', en: 'Phone'},
                     expect: NOTES.map(([, p]) => text(p)),
                     uses: ['REGEXEXTRACT'],
-                },
-            ],
-            hints: [
-                {
-                    text: {
-                        'zh-CN': '[0-9] 是任意一个数字，{11} 是重复 11 次。',
-                        en: '[0-9] is any one digit; {11} repeats it eleven times.',
-                    },
-                },
-                {
-                    text: {
-                        'zh-CN': '=REGEXEXTRACT(A2,"[0-9]{11}")',
-                        en: '=REGEXEXTRACT(A2,"[0-9]{11}")',
-                    },
                 },
             ],
             solution: fill('B2:B5', (r) => `=REGEXEXTRACT(A${r},"[0-9]{11}")`),
