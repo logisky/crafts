@@ -5,7 +5,7 @@
         "en": "Formula Academy",
         "zh-CN": "公式学堂"
     },
-    "version": "0.1.0",
+    "version": "0.1.5",
     "description": "Formula Academy — learn spreadsheet formulas one small task at a time, checked live on a real sheet",
     "main": "dist/formula-tutorial.js",
     "module": "dist/formula-tutorial.js",

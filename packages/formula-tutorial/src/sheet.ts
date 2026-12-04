@@ -68,11 +68,16 @@ export async function commit(
     if (payloads.length === 0) return
     const r = (await wb.handleTransaction({
         transaction: {payloads, undoable, temp: false},
-    })) as {status?: {type?: string}; msg?: string} | null
-    // A rejected transaction resolves with an error status (or an
-    // ErrorMessage) rather than throwing.
+    })) as {
+        status?: {type?: string}
+        errorMessage?: string
+        msg?: string
+    } | null
+    // A rejected transaction resolves with an error status and an
+    // `errorMessage` naming the payload (or with an ErrorMessage) rather
+    // than throwing.
     if (!r || r.status?.type !== 'ok')
-        throw new Error(r?.msg ?? 'transaction rejected')
+        throw new Error(r?.errorMessage ?? r?.msg ?? 'transaction rejected')
 }
 
 export async function findTutorialSheet(

@@ -37,8 +37,12 @@ const P_TO = serial(2026, 3, 10) // an order falls on this very day
 const RUN = ORDERS.slice(0, 10)
 const runAmounts = RUN.map(orderAmount)
 
-/** Lesson 10.4: what each product was planned to sell, against SOLD. */
-const PLAN = [10, 22, 8, 7, 12, 9, 10, 5]
+/**
+ * Lesson 10.4: today's target per product, against SOLD. Croissants hit
+ * theirs exactly (7), which neither beats the target nor falls short: it is
+ * what tells `>` from `>=`, and `<` from `<=`.
+ */
+const PLAN = [10, 22, 8, 7, 12, 7, 10, 5]
 
 /** Lesson 10.5: cups sold per day; day 10 was a street fair. */
 const CUPS = [
@@ -342,19 +346,19 @@ export const ch10: Chapter = {
             title: {'zh-CN': '同一行两列比较', en: 'Comparing two columns'},
             ask: {
                 'zh-CN':
-                    '每样商品这个月都有个销量计划。帮我算两个数：超额完成计划的那些商品一共卖了多少钱（G2），没完成计划的有几样（G3）。我好决定下个月重点推什么。',
-                en: "Every item had a sales plan this month. Work out two figures: the sales from items that beat their plan (G2), and how many items fell short (G3). It'll help me decide what to push next month.",
+                    '每样商品今天都有个销量目标。帮我算两个数：超过目标的那些商品一共卖了多少钱（G2），没达到目标的有几样（G3）。刚好达到的，两边都不算。我好决定明天重点推什么。',
+                en: "Every item had a sales target today. Work out two figures: the sales from items that beat their target (G2), and how many items fell short (G3). One that hit its target exactly is neither. It'll help me decide what to push tomorrow.",
             },
             point: {
                 'zh-CN':
-                    '`SUMIFS` 只能拿一列和一个固定值比，比不了「这一行的实际 > 这一行的计划」。`SUMPRODUCT` 可以：`(实际>计划)` 逐行得到真/假，乘法里就是 1/0，乘上去只留下成立的行：`SUMPRODUCT((条件)*数值1*数值2)`。只数个数时，用 `--` 把真/假变成数字：`SUMPRODUCT(--(条件))`。',
-                en: "`SUMIFS` compares a column with a fixed value; it can't ask \"is this row's actual above this row's plan?\". `SUMPRODUCT` can: `(actual>plan)` gives true or false per row, which act as 1 and 0 when multiplied, so `SUMPRODUCT((condition)*values1*values2)` keeps only the rows where it holds. To just count, turn them into numbers with `--`: `SUMPRODUCT(--(condition))`.",
+                    '`SUMIFS` 只能拿一列和一个固定值比，比不了「这一行的实际 > 这一行的目标」。`SUMPRODUCT` 可以：`(实际>目标)` 逐行得到真/假，乘法里就是 1/0，乘上去只留下成立的行：`SUMPRODUCT((条件)*数值1*数值2)`。只数个数时，用 `--` 把真/假变成数字：`SUMPRODUCT(--(条件))`。',
+                en: "`SUMIFS` compares a column with a fixed value; it can't ask \"is this row's actual above this row's target?\". `SUMPRODUCT` can: `(actual>target)` gives true or false per row, which act as 1 and 0 when multiplied, so `SUMPRODUCT((condition)*values1*values2)` keeps only the rows where it holds. To just count, turn them into numbers with `--`: `SUMPRODUCT(--(condition))`.",
             },
             setup: [
                 ...headerRow(1, [
                     T.item,
                     T.price,
-                    {'zh-CN': '计划', en: 'Plan'},
+                    {'zh-CN': '目标', en: 'Target'},
                     {'zh-CN': '实际', en: 'Actual'},
                 ]),
                 ...rows(
@@ -364,13 +368,16 @@ export const ch10: Chapter = {
                 {
                     cell: 'F2',
                     value: {
-                        'zh-CN': '超额商品的销售额',
-                        en: 'Sales, beat plan',
+                        'zh-CN': '超过目标的销售额',
+                        en: 'Sales, beat target',
                     },
                 },
                 {
                     cell: 'F3',
-                    value: {'zh-CN': '没完成的商品数', en: 'Products short'},
+                    value: {
+                        'zh-CN': '没达到目标的商品数',
+                        en: 'Products short',
+                    },
                 },
             ],
             colWidths: {A: 13, F: 18},
@@ -378,8 +385,8 @@ export const ch10: Chapter = {
                 {
                     cells: 'G2',
                     label: {
-                        'zh-CN': '超额商品的销售额',
-                        en: 'Sales, beat plan',
+                        'zh-CN': '超过目标的销售额',
+                        en: 'Sales, beat target',
                     },
                     expect: {
                         number: PRODUCTS.reduce(
@@ -404,13 +411,67 @@ export const ch10: Chapter = {
                             },
                             via: {G2: '=SUMPRODUCT(B2:B9,D2:D9)'},
                         },
+                        {
+                            value: {number: 0},
+                            say: {
+                                'zh-CN':
+                                    '得到 0：条件用逗号隔开、单独作为一个参数时，真/假不算数。用 * 把条件和数值乘在一起。',
+                                en: "Zero: set apart by a comma as an argument of its own, a condition's true/false count for nothing. Multiply it into the values with *.",
+                            },
+                            via: {G2: '=SUMPRODUCT((D2:D9>C2:C9),B2:B9,D2:D9)'},
+                        },
+                        {
+                            value: {
+                                number: PRODUCTS.reduce(
+                                    (s, p, i) =>
+                                        SOLD[i] >= PLAN[i]
+                                            ? s + p.price * SOLD[i]
+                                            : s,
+                                    0
+                                ),
+                            },
+                            say: {
+                                'zh-CN':
+                                    '可颂刚好达到目标，不算超过：用 >，不是 >=。',
+                                en: 'Croissants only hit their target, which is not beating it: use >, not >=.',
+                            },
+                            via: {
+                                G2: '=SUMPRODUCT((D2:D9>=C2:C9)*B2:B9*D2:D9)',
+                            },
+                        },
                     ],
                 },
                 {
                     cells: 'G3',
-                    label: {'zh-CN': '没完成的商品数', en: 'Products short'},
+                    label: {
+                        'zh-CN': '没达到目标的商品数',
+                        en: 'Products short',
+                    },
                     expect: {number: PLAN.filter((p, i) => SOLD[i] < p).length},
                     uses: ['SUMPRODUCT'],
+                    traps: [
+                        {
+                            value: {number: 0},
+                            say: {
+                                'zh-CN':
+                                    '得到 0：SUMPRODUCT 不把真/假当数字加。在条件前面加 --，先变成 1/0。',
+                                en: 'Zero: SUMPRODUCT does not add up true/false. Put -- in front of the condition to make them 1 and 0.',
+                            },
+                            via: {G3: '=SUMPRODUCT(D2:D9<C2:C9)'},
+                        },
+                        {
+                            value: {
+                                number: PLAN.filter((p, i) => SOLD[i] <= p)
+                                    .length,
+                            },
+                            say: {
+                                'zh-CN':
+                                    '可颂刚好达到目标，不算没达到：用 <，不是 <=。',
+                                en: 'Croissants hit their target, so they did not fall short: use <, not <=.',
+                            },
+                            via: {G3: '=SUMPRODUCT(--(D2:D9<=C2:C9))'},
+                        },
+                    ],
                 },
             ],
             solution: {

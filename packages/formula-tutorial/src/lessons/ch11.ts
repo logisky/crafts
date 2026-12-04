@@ -80,13 +80,18 @@ export const ch11: Chapter = {
             title: {'zh-CN': '两个条件定位一行', en: 'Two keys, one row'},
             ask: {
                 'zh-CN':
-                    '大家每个月的班次都不一样。右边列了几个人和月份，帮我在 H 列查出他们那个月上的是什么班，我好排下个月的。',
-                en: "Everyone's shift changes from month to month. On the right are a few people and months; look up which shift each of them worked that month in column H, so I can plan next month.",
+                    '每个人每个月上的班都不一样，左边 A–C 列是排班表。右边 F 列是姓名、G 列是月份，帮我在 H 列填上这个人那个月上的是什么班。',
+                en: "Everyone's shift changes month to month; columns A–C are the roster. On the right, column F has a name and column G a month: fill in column H with the shift that person worked that month.",
             },
             point: {
-                'zh-CN':
-                    '按两个条件找一行：`(列1=值1)*(列2=值2)` 逐行得到 1（都对上）或 0，相乘就是「并且」。`MATCH(1, 它, 0)` 找到那一行，再交给 `INDEX`。只按姓名找会停在这个人的第一个月。另一种做法是加辅助列，把两列拼成一个键，比如 `姓名&"|"&月份`，再按同样拼好的键去找。',
-                en: 'To find a row by two conditions, `(col1=val1)*(col2=val2)` gives 1 where both match and 0 elsewhere: multiplying means "and". `MATCH(1, that, 0)` finds the row; hand it to `INDEX`. Matching on the name alone stops at that person\'s first month. Alternatively, build a helper column that joins both into one key, like `name&"|"&month`, and match on a key joined the same way.',
+                'zh-CN': `要找的那一行得同时满足两个条件：姓名对上，月份也对上。分三步：
+1. \`($A$2:$A$${ROSTER_LAST}=F2)\` 把每一行的姓名和 F2 比一遍，得到一串 TRUE / FALSE。月份也一样：\`($B$2:$B$${ROSTER_LAST}=G2)\`。
+2. 把这两串相乘。TRUE×TRUE 得 1，其余都得 0，所以 1 所在的就是姓名和月份都对上的那一行。
+3. \`MATCH(1, 相乘的结果, 0)\` 找出这个 1 在第几行，再用 \`INDEX($C$2:$C$${ROSTER_LAST}, 行号)\` 取出班次。`,
+                en: `The row you want has to match two things at once: the name and the month. Three steps:
+1. \`($A$2:$A$${ROSTER_LAST}=F2)\` compares every row's name with F2, giving a list of TRUE / FALSE. Same for the month: \`($B$2:$B$${ROSTER_LAST}=G2)\`.
+2. Multiply the two lists. TRUE×TRUE is 1 and everything else is 0, so the 1 marks the row where both name and month match.
+3. \`MATCH(1, the product, 0)\` finds which row that 1 is in; \`INDEX($C$2:$C$${ROSTER_LAST}, that row)\` returns its shift.`,
             },
             setup: [
                 ...headerRow(1, [NAME, MONTH, {'zh-CN': '班次', en: 'Shift'}]),
