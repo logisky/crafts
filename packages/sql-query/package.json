@@ -5,7 +5,7 @@
         "en": "SQL Query",
         "zh-CN": "SQL 查询"
     },
-    "version": "0.2.0",
+    "version": "0.2.1",
     "description": "Run SQL against a database connection the app holds and pull the result into a typed block; re-run to refresh",
     "craftRequires": [
         "dataConnections"
