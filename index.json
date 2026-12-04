@@ -26,6 +26,29 @@
       "latest": "0.1.0"
     },
     {
+      "craftId": "formula-tutorial",
+      "versions": [
+        {
+          "version": "0.1.5",
+          "hostApi": 1,
+          "url": "packages/formula-tutorial/formula-tutorial-0.1.5.craft",
+          "sha256": "89805502dba3e59f9b1b0a7902f019a699f391e17e36ca0ec9f61046ba501634",
+          "size": 75303,
+          "publishedAt": "2026-12-04T03:36:27.026Z"
+        }
+      ],
+      "label": "Formula Academy",
+      "labels": {
+        "en": "Formula Academy",
+        "zh-CN": "公式学堂"
+      },
+      "description": "Formula Academy — learn spreadsheet formulas one small task at a time, checked live on a real sheet",
+      "publisher": "Jeremy He",
+      "hasUi": true,
+      "tools": [],
+      "latest": "0.1.5"
+    },
+    {
       "craftId": "four-elements",
       "versions": [
         {
@@ -198,6 +221,17 @@
           "sha256": "15a0f5e6a746175cd3b00363b392655248c7dd6dd11075d999151f602964035b",
           "size": 184801,
           "publishedAt": "2026-10-25T08:07:40.164Z"
+        },
+        {
+          "version": "0.2.1",
+          "hostApi": 1,
+          "requires": [
+            "dataConnections"
+          ],
+          "url": "packages/sql-query/sql-query-0.2.1.craft",
+          "sha256": "80e56848b15706060ac5ffbdeb251ccb796a3fc872c0c6485268c41009793537",
+          "size": 184969,
+          "publishedAt": "2026-12-04T03:36:27.026Z"
         }
       ],
       "label": "SQL Query",
@@ -209,7 +243,7 @@
       "publisher": "Jeremy He",
       "hasUi": true,
       "tools": [],
-      "latest": "0.2.0"
+      "latest": "0.2.1"
     },
     {
       "craftId": "sudoku",
