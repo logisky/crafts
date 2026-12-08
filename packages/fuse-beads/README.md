@@ -1,62 +1,39 @@
-# fuse-beads (电子拼豆)
+English | [简体中文](README.zh-CN.md)
 
-A LogiSheets craft for making **fuse-bead / pixel-bead art** (拼豆 — known abroad
-as *fuse beads* / *melty beads*, brand names *Hama*, *Perler*, *Nabbi*) directly
-on a worksheet.
+# Fuse Beads
 
-## What it does
+Draw fuse-bead patterns on a spreadsheet. Each cell is one bead, and every bead you paint gets its colour code written in. When you are done, you have a colour-by-number chart to build from.
 
-- **开始拼豆** creates (or resets) a worksheet named in the host's language
-  (`拼豆板` / `Fuse Beads`) and shapes its first
-  `rows × cols` cells into squares, then jumps to it.
-- **选豆区** holds the full official MARD (咪呀) chart — all **291 colors**
-  ([source](https://www.pixel-beads.com/mard-bead-color-chart)), grouped exactly
-  like the printed chart: **one tab per series letter** (A, B, … ZG — 15 in all).
-  Only the active series' grid shows, in a height-capped box, so the panel stays
-  compact. Each swatch shows its in-series number; the full code (e.g. `A7`) is
-  on hover. Click a swatch to add/remove it from your workspace.
-- **我的工作区** holds the colors you picked (plus an always-present eraser).
-  **Left-click** a chip to set it as the *left* brush; **right-click** to set the
-  *right* brush.
-- On the canvas: **left-click** paints the left color, **right-click** paints the
-  right color, and dragging with a button held paints a continuous stroke.
-  **Ctrl/⌘ + wheel** (or a trackpad pinch) zooms — that one is the engine's
-  own gesture, not this craft's.
-- Every painted bead also gets its **color code written into the cell** (e.g.
-  `A7`, `H1`), centered, sized to fit the square, in a contrasting color (white
-  on dark beads, near-black on light) — so the pattern doubles as a
-  **color-by-number chart**. **色号显示** toggles whether those codes are shown on
-  the canvas (the codes are always stored; this only affects display).
+The palette is the official MARD colour chart, with 291 colours.
 
-Each painted bead is its own undoable step (`Ctrl+Z` lifts one bead).
+![Left brush A14, right brush A4, with the colour code in every bead](images/en/painting.jpg)
 
-## How it works
+## Get started
 
-Pure helpers live in `src/index.ts` (palette, hex→color, square-cell math, and
-the board-setup / paint transactions). The UI and the canvas wiring live in
-`index.html`. It uses the host capabilities injected onto the craft iframe:
+1. Go to [logisheets.com](https://www.logisheets.com), then click **Advanced** → **Crafts**.
+2. Pick **Fuse Beads** from the dropdown.
+3. Set the board size: **Rows**, **Cols**, and the side of each cell in **Cell (px)**.
+4. Click **Start beading**. A board sheet with square cells appears in the workbook.
+   - If a board already exists, you are asked whether to rebuild it. **Rebuild** clears the old picture.
 
-- `window.workbook.handleTransaction(...)` — `createSheet` / `deleteSheet`,
-  `setColWidth` / `setRowHeight`, `cellInput` (the color code) and one combined
-  `cellStyleUpdate` (`setPatternFill` + `setFontSize` + `setFontColor` +
-  `setAlignment`). The core applies every field of a `StyleUpdateType` in one
-  update, so a bead's fill and its label styling ride in a single payload.
-- `window.onCanvasInput(handler)` — intercept mouse/wheel events on the canvas
-  (added in commit `4c20df3`).
-- `window.setShowCellValues` / `window.getShowCellValues` — show/hide the written
-  color codes (a worker-global engine render toggle; drives the **色号显示**
-  button, which adopts the engine's current state on load).
-- `window.setSelection(sheetIdx, row, col)` — jump to the new sheet.
+## Pick colours
 
-## Palette
+- **Bead picker** is the full colour chart, one page per series (A, B, …, ZG). Hover over a swatch to see its full code, such as `A7`.
+- Click a swatch to add it to **My workspace**; click it again to remove it.
+- In **My workspace**:
+  - **left-click** a colour to make it the left brush;
+  - **right-click** a colour to make it the right brush.
+- The workspace always has an eraser, which you can give to either button.
 
-`src/palette.ts` holds the official 291-color MARD chart as `[code, hex]` pairs.
-`PALETTE` groups them by series letter (parsed from the code) into one tab each,
-sorted by number within the series — so adding or editing a color only means
-touching the `RAW` list.
+## Paint
 
-## Build
+- On the board, **left-click** paints the left colour and **right-click** paints the right colour.
+- Hold the button and drag to paint continuously.
+- **Ctrl/⌘ + scroll wheel** (or a trackpad pinch) zooms in and out.
+- Each bead can be undone on its own: ⌘Z / Ctrl+Z removes the last bead.
 
-```bash
-yarn build   # vite build (UMD) → copies index.html + fuse-beads.js to public/fuse-beads/
-```
+## Colour codes
+
+Every bead you paint has its colour code written in its cell (such as `A7`). The text colour picks itself to stay readable: white on dark beads, black on light ones.
+
+If the codes get in the way, click **Hide codes**. The codes stay in the cells; they are just not shown.

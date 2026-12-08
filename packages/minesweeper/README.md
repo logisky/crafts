@@ -1,32 +1,28 @@
-# minesweeper (扫雷)
+English | [简体中文](README.zh-CN.md)
 
-Classic Minesweeper on a LogiSheets grid. **Left-click** a cell to reveal it,
-**right-click** to flag/unflag. Numbers show how many of the 8 neighbors are
-mines; revealing a blank flood-fills the open area. Reveal every non-mine cell
-to win; hit a 💣 and it's over.
+# Minesweeper
 
-## How it works (reuses the game-craft patterns)
+Classic Minesweeper on a spreadsheet.
 
-- Own worksheet (named in the host's language: `扫雷` / `Minesweeper`), square
-  cells (30px), created once via `ensureSheet`; the
-  whole max region (16×30) is cleared and re-bordered on each new game so a
-  smaller board doesn't leave the previous one behind.
-- Cells are pattern fills (`{red,green,blue}`); numbers/💣/🚩 are cell content;
-  number colors are the classic 1–8 palette as **standard-ARGB strings** (8 hex,
-  no `#`). Borders likewise ARGB.
-- `window.onCanvasInput` — left `mousedown` reveals, right (`button===2`) flags;
-  `contextmenu` consumed (no native menu); mousedown consumed on the board
-  (blocks selection + double-click edit). `setSelectionSuppressed(true)`.
-- **First click is always safe**: mines are placed only after the first reveal,
-  avoiding the clicked cell and its neighbors, so the first click opens an area.
-- Only the changed cells are repainted per action (flood-fill reveal / flag).
-- **Progress** (`get/setCraftState`): `{ difficulty, best }` — best time per
-  difficulty; a panel timer runs from the first reveal to win/loss.
+![A beginner game: the first click opened a large area, and A1 is flagged](images/en/playing.jpg)
 
-Difficulties: 初级 9×9/10 · 中级 16×16/40 · 高级 16×30/99.
+## Get started
 
-## Build
+1. Go to [logisheets.com](https://www.logisheets.com), then click **Advanced** → **Crafts**.
+2. Pick **Minesweeper** from the dropdown. A "Minesweeper" sheet is added to the workbook.
+3. Choose a **Difficulty** and click **New game**:
 
-```bash
-yarn build   # vite (UMD) → copies index.html + minesweeper.js to public/minesweeper/
-```
+   | Difficulty | Size | Mines |
+   | --- | --- | --- |
+   | Beginner | 9 × 9 | 10 |
+   | Intermediate | 16 × 16 | 40 |
+   | Expert | 16 × 30 | 99 |
+
+## How to play
+
+- **Left-click** a square to uncover it. A number tells how many of the 8 squares around it hold a mine. Uncovering a blank square opens the whole area around it.
+- **Right-click** a square to place a flag 🚩. Right-click again to remove it.
+- Uncover every square that is not a mine to win. Uncover a 💣 and the game is over.
+- The first click is always safe and always opens an area.
+
+The timer in the panel starts at your first click. Your best time for each difficulty is saved.
